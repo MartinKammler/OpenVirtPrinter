@@ -284,8 +284,8 @@ internal sealed class TrayPresence : IDisposable
         public static readonly Drawing.Color Text = Drawing.Color.FromArgb(0xE8, 0xE8, 0xEC);
         private static readonly Drawing.Color Back = Drawing.Color.FromArgb(0x2A, 0x2A, 0x2F);
         private static readonly Drawing.Color Line = Drawing.Color.FromArgb(0x3E, 0x3E, 0x46);
-        private static readonly Drawing.Color Tint = Drawing.Color.FromArgb(0x24, 0x3B, 0x63);
-        private static readonly Drawing.Color Accent = Drawing.Color.FromArgb(0x4C, 0x8D, 0xFF);
+        private static readonly Drawing.Color Tint = Drawing.Color.FromArgb(0x1F, 0x42, 0x29);
+        private static readonly Drawing.Color Accent = Drawing.Color.FromArgb(0x2D, 0xA4, 0x4E);
 
         public override Drawing.Color ToolStripDropDownBackground => Back;
         public override Drawing.Color ImageMarginGradientBegin => Back;

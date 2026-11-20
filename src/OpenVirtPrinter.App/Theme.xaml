@@ -16,10 +16,10 @@
     <SolidColorBrush x:Key="Line"       Color="#FFE0E0E4"/>
     <SolidColorBrush x:Key="Ink"        Color="#FF1F1F23"/>
     <SolidColorBrush x:Key="InkMuted"   Color="#FF6E6E76"/>
-    <SolidColorBrush x:Key="Accent"     Color="#FF2F6FEB"/>
+    <SolidColorBrush x:Key="Accent"     Color="#FF22863A"/>
     <SolidColorBrush x:Key="OnAccent"   Color="#FFFFFFFF"/>
     <!-- Hover and selection: a whisper of the accent behind text that has to stay readable. -->
-    <SolidColorBrush x:Key="Tint"       Color="#FFEDF2FD"/>
+    <SolidColorBrush x:Key="Tint"       Color="#FFE8F4EB"/>
     <SolidColorBrush x:Key="Error"      Color="#FFB22222"/>
     <!-- The mat the preview sheet lies on, and text written directly on it. -->
     <SolidColorBrush x:Key="Mat"        Color="#FF56565E"/>
