@@ -50,6 +50,14 @@ try {
         }
     }
 
+    # The old uninstaller writes its log after its files are gone, so the old
+    # program folder survives the upgrade holding nothing but that log.
+    $oldFolder = Join-Path $env:ProgramFiles "Open-LeanPrint"
+    if ((Test-Path $oldFolder) -and -not (Get-ChildItem $oldFolder -Recurse -File | Where-Object Extension -ne ".log")) {
+        try { Remove-Item $oldFolder -Recurse -Force -ErrorAction Stop; Write-Log "Removed the old program folder." }
+        catch { Write-Log "Could not remove the old program folder: $($_.Exception.Message)" }
+    }
+
     if (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue) {
         Write-Log "Service already registered; replacing it so it runs the current binary."
         try { Stop-Service -Name $ServiceName -Force -ErrorAction SilentlyContinue } catch { }
