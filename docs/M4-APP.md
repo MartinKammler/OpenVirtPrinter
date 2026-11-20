@@ -5,10 +5,10 @@ sheet exactly as it will print, and send it to a printer. Everything it does
 runs on the same tested libraries as the CLI — the window is a thin shell.
 
 ```
-Job pool (several PDFs)  ─►  OpenLeanPrint.Core imposition
+Job pool (several PDFs)  ─►  OpenVirtPrinter.Core imposition
                                      │  imposed PDF (Compose)
                                      ├──►  PDFium raster ─► live preview
-                                     └──►  OpenLeanPrint.Print ─► printer
+                                     └──►  OpenVirtPrinter.Print ─► printer
 ```
 
 ## What it does
@@ -24,7 +24,7 @@ Job pool (several PDFs)  ─►  OpenLeanPrint.Core imposition
 - **Print** — pick any installed printer (the Windows default is preselected)
   and print at 200 dpi.
 - **Save PDF…** — write the imposed PDF out instead of printing it.
-- **Open with** — `Open-LeanPrint a.pdf b.pdf` starts with a filled pool.
+- **Open with** — `OpenVirtPrinter a.pdf b.pdf` starts with a filled pool.
 - **Collect captured jobs** — with this on, every job the capture host writes
   drops into the pool as it arrives, so printing from any application lands in
   the app. Only jobs arriving *from now on* are taken; the folder may hold older
@@ -40,7 +40,7 @@ Job pool (several PDFs)  ─►  OpenLeanPrint.Core imposition
   window again, toggles collecting, and quits for real; a balloon announces
   jobs that arrive while the window is hidden.
 - **Remembers itself** — layout, paper, margin, gutter, printer and whether it
-  was collecting are saved to `%APPDATA%\Open-LeanPrint\settings.json` on exit.
+  was collecting are saved to `%APPDATA%\OpenVirtPrinter\settings.json` on exit.
   Unreadable settings fall back to defaults rather than blocking startup.
 
 ## Why WPF, and why a second solution
@@ -51,14 +51,14 @@ install, and needs no MSIX to start — so the app runs the moment it is built.
 SDK runtime first. MSIX packaging works either way — see below.)
 
 WPF does need the Windows Desktop SDK, which does not exist on Linux, so the app
-is **not** part of `OpenLeanPrint.sln` — that solution stays buildable and
-testable on Linux/CI. Use `OpenLeanPrint.Windows.sln` on Windows, which contains
+is **not** part of `OpenVirtPrinter.sln` — that solution stays buildable and
+testable on Linux/CI. Use `OpenVirtPrinter.Windows.sln` on Windows, which contains
 everything including the app.
 
 ```powershell
-dotnet build OpenLeanPrint.Windows.sln     # everything, app included
-dotnet run --project src/OpenLeanPrint.App
-dotnet test OpenLeanPrint.sln              # the portable half, as before
+dotnet build OpenVirtPrinter.Windows.sln     # everything, app included
+dotnet run --project src/OpenVirtPrinter.App
+dotnet test OpenVirtPrinter.sln              # the portable half, as before
 ```
 
 The look lives in `Theme.xaml` as a plain resource dictionary rather than inside
@@ -111,7 +111,7 @@ menu's own mouse interactions.
 .\scripts\Publish-App.ps1 -Runtime win-x64
 ```
 
-That produces **one self-contained executable** (`dist\<runtime>\OpenLeanPrint.exe`,
+That produces **one self-contained executable** (`dist\<runtime>\OpenVirtPrinter.exe`,
 ~187 MB) that runs on a machine with no .NET installed — copy it anywhere and
 start it. Verified: the published win-arm64 build starts and opens its window
 standalone. `-SelfContained:$false` makes it far smaller but requires the .NET 8
@@ -141,19 +141,19 @@ Without `-Password` the certificate's private key stays in
 password exist anywhere to leak. `-Password` still exports a `.pfx` when a build
 server needs one; `Build-Msix.ps1` then takes `-CertificatePath`.
 
-The result is `dist\OpenLeanPrint-win-arm64.msix` — 72.7 MB for a
+The result is `dist\OpenVirtPrinter-win-arm64.msix` — 72.7 MB for a
 self-contained build. Installing it takes two steps, the first of which needs an
 elevated PowerShell **once per machine**:
 
 ```powershell
 Import-Certificate -FilePath certs\Alexander-Zarenko.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
-Add-AppxPackage <path>\OpenLeanPrint-win-arm64.msix
+Add-AppxPackage <path>\OpenVirtPrinter-win-arm64.msix
 ```
 
 `-Output` puts the package wherever you want it.
 
 Verified: the package builds, signs, and carries the expected identity
-(`AlexanderZarenko.OpenLeanPrint`, 1.0.0.0, arm64, 494 files). Its signature
+(`AlexanderZarenko.OpenVirtPrinter`, 1.0.0.0, arm64, 494 files). Its signature
 reports `UntrustedRoot` until that certificate is imported — which is the
 correct behaviour for a self-signed certificate, not a packaging fault. The
 package was not installed during verification, since trusting a certificate

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The desktop app: job pool, live WYSIWYG preview, print.
+
+    WPF needs the Windows Desktop SDK, which does not exist on Linux, so this
+    project is deliberately NOT part of OpenVirtPrinter.sln - that solution stays
+    buildable and testable on Linux/CI. Use OpenVirtPrinter.Windows.sln (or build
+    this project directly) on Windows.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray icon: WPF has no NotifyIcon of its own. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>OpenVirtPrinter.App</RootNamespace>
+    <AssemblyName>OpenVirtPrinter</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\OpenVirtPrinter.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms' implicit usings would make Application, MessageBox, Point and
+         Size ambiguous with WPF's. The tray code qualifies what it needs. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\OpenVirtPrinter.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only to ask whether the capture service is running. -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenVirtPrinter.Core\OpenVirtPrinter.Core.csproj" />
+    <ProjectReference Include="..\OpenVirtPrinter.Capture\OpenVirtPrinter.Capture.csproj" />
+    <ProjectReference Include="..\OpenVirtPrinter.Compose\OpenVirtPrinter.Compose.csproj" />
+    <ProjectReference Include="..\OpenVirtPrinter.Print\OpenVirtPrinter.Print.csproj" />
+  </ItemGroup>
+
+</Project>

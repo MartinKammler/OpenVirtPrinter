@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Packages the Open-LeanPrint desktop app as a signed MSIX.
+    Packages the OpenVirtPrinter desktop app as a signed MSIX.
 
 .DESCRIPTION
     Publishes the app, assembles a package layout, patches the manifest and runs
@@ -41,7 +41,7 @@
     Bundle the .NET runtime (default), so the package needs nothing installed.
 
 .PARAMETER Output
-    Path of the .msix to write. Default: dist\OpenLeanPrint-<runtime>.msix
+    Path of the .msix to write. Default: dist\OpenVirtPrinter-<runtime>.msix
 
 .EXAMPLE
     .\Build-Msix.ps1 -CertificatePath certs\Alexander-Zarenko.pfx -CertificatePassword "…"
@@ -72,9 +72,9 @@ $packageArchitecture = switch -Wildcard ($Runtime) {
 }
 
 $repo = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $repo "src\OpenLeanPrint.App\OpenLeanPrint.App.csproj"
+$project = Join-Path $repo "src\OpenVirtPrinter.App\OpenVirtPrinter.App.csproj"
 $layout = Join-Path $repo "build\msix\$Runtime"
-if (-not $Output) { $Output = Join-Path $repo "dist\OpenLeanPrint-$Runtime.msix" }
+if (-not $Output) { $Output = Join-Path $repo "dist\OpenVirtPrinter-$Runtime.msix" }
 
 # --- 1. the packaging tools, straight out of the NuGet cache ---------------
 Write-Host "Restoring the Windows SDK packaging tools..." -ForegroundColor Cyan

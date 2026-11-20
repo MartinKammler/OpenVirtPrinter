@@ -3,19 +3,19 @@
 ## Reporting a vulnerability
 
 Please report security issues privately by opening a
-[GitHub security advisory](https://github.com/MartinKammler/Open-LeanPrint/security/advisories/new)
+[GitHub security advisory](https://github.com/MartinKammler/OpenVirtPrinter/security/advisories/new)
 rather than a public issue. You should get a first reply within a few days.
 
-## What Open-LeanPrint touches
+## What OpenVirtPrinter touches
 
 Worth knowing when assessing risk:
 
 - **It listens on localhost.** The capture host runs an IPP service bound to
-  `http://localhost:<port>/leanprint` (6310 by default). It is intended for the
+  `http://localhost:<port>/openvirtprinter` (6310 by default). It is intended for the
   local machine only; do not expose that port to a network.
 - **It handles your documents.** Captured print jobs are written as PDFs — to
-  `%ProgramData%\Open-LeanPrint\captured\<SID>` when the service catches them, to
-  `%LOCALAPPDATA%\Open-LeanPrint\captured` when the app or console host does. They
+  `%ProgramData%\OpenVirtPrinter\captured\<SID>` when the service catches them, to
+  `%LOCALAPPDATA%\OpenVirtPrinter\captured` when the app or console host does. They
   are exactly the documents you printed. The app deletes each file as it takes it
   into the pool and the service clears up what nobody collected, but treat those
   folders like the documents themselves — a synced folder (OneDrive, Dropbox)

@@ -1,4 +1,4 @@
-# Open-LeanPrint user guide
+# OpenVirtPrinter user guide
 
 Everything the tool does, from both ends: the desktop app and the command line.
 For *why* it is built this way, read [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -17,22 +17,22 @@ For *why* it is built this way, read [ARCHITECTURE.md](ARCHITECTURE.md).
 
 1. **Give it PDFs directly** — drag them onto the app, use *Add PDFs…*, or pass
    them on the command line. Nothing to set up.
-2. **Capture what you print** — print to the Open-LeanPrint printer from any
+2. **Capture what you print** — print to the OpenVirtPrinter printer from any
    application. This is the FinePrint-style workflow. If you used the installer
    it already works; otherwise see the next section.
 
 ## Setting up the virtual printer
 
-How you get the virtual printer depends on how you got Open-LeanPrint. Creating
+How you get the virtual printer depends on how you got OpenVirtPrinter. Creating
 a printer queue in Windows requires administrator rights — there is no way
 around that — so the difference is *who* asks for them.
 
 ### If you installed the .msi
 
-Nothing to do. The installer registers the **Open-LeanPrint Capture** Windows
+Nothing to do. The installer registers the **OpenVirtPrinter Capture** Windows
 service and creates the printer. The service holds the loopback IPP port from
 system start onwards, so the printer works whether or not anyone is logged in
-and whether or not the app is running — print to **Open-LeanPrint** from any
+and whether or not the app is running — print to **OpenVirtPrinter** from any
 application and the job is captured.
 
 Open the app to see the jobs, impose them and print them.
@@ -40,7 +40,7 @@ Open the app to see the jobs, impose them and print them.
 ### If you installed the .msix
 
 MSIX packages may not run install-time scripts, so the app does it: start
-Open-LeanPrint once and it offers to add the printer, with one Windows
+OpenVirtPrinter once and it offers to add the printer, with one Windows
 confirmation. The toolbar button **Set up virtual printer…** does the same at
 any time.
 
@@ -62,7 +62,7 @@ The app can do it the same way as above. Or, if you prefer the console host —
 useful when you want to watch the IPP traffic:
 
 ```powershell
-dotnet run --project src/OpenLeanPrint.Capture.Host -- --port 6310
+dotnet run --project src/OpenVirtPrinter.Capture.Host -- --port 6310
 ```
 
 and, in an **elevated** PowerShell, once:
@@ -78,18 +78,18 @@ still fills the pool.
 ### What actually happens
 
 Windows drives the queue with its own **IPP class driver** pointed at
-`http://localhost:6310/leanprint` — no third-party print driver is installed,
+`http://localhost:6310/openvirtprinter` — no third-party print driver is installed,
 which is the whole reason this works on Windows on ARM. Jobs arrive as PDF, in
 colour: the virtual printer advertises colour because it prints nothing itself,
 and telling Windows otherwise would have it convert every job to grey on the way
-in, before Open-LeanPrint ever sees it.
+in, before OpenVirtPrinter ever sees it.
 
 Where the file lands depends on who caught it. The **service** writes to
-`%ProgramData%\Open-LeanPrint\captured\<your SID>`, because it runs as
+`%ProgramData%\OpenVirtPrinter\captured\<your SID>`, because it runs as
 LocalSystem, whose per-user folder is somewhere no one can reach. Every user has
 a folder of their own in there that only they can open — see
 [Several users on one PC](#several-users-on-one-pc). The app or the console host,
-running as you, write to `%LOCALAPPDATA%\Open-LeanPrint\captured`. The app watches
+running as you, write to `%LOCALAPPDATA%\OpenVirtPrinter\captured`. The app watches
 both, and deletes each file once it has it — see
 [How long captured jobs are kept](#how-long-captured-jobs-are-kept).
 
@@ -98,12 +98,12 @@ To remove the printer again: **Remove virtual printer** in the app, or
 .msi removes it for you.
 
 > A printer queue with nothing listening behind it swallows jobs. If you
-> uninstall or stop Open-LeanPrint permanently, remove the printer too.
+> uninstall or stop OpenVirtPrinter permanently, remove the printer too.
 
 ## The desktop app
 
 ```powershell
-dotnet run --project src/OpenLeanPrint.App
+dotnet run --project src/OpenVirtPrinter.App
 ```
 
 **Job pool (left).** Right-click a job to remove it, to put all its pages back
@@ -205,7 +205,7 @@ A balloon says so each time the window goes; *Tell me when the window goes to
 the tray* in the tray menu switches it off.
 
 **Updates.** At every start the app asks GitHub whether a newer version of
-Open-LeanPrint exists. If one does, it says so - in a dialog, or in a balloon
+OpenVirtPrinter exists. If one does, it says so - in a dialog, or in a balloon
 when it is sitting in the tray - and on your yes downloads the installer, checks
 it and runs it. Windows asks for administrator rights once; the app closes for
 the installation and starts again afterwards. *Check for updates…* in the tray
@@ -232,7 +232,7 @@ whether it was collecting.
 The workflow with no window at all — print from anywhere, get an imposed sheet:
 
 ```powershell
-openleanprint watch --nup 2x2 --paper A4 --printer "Brother MFC-9332CDW Printer"
+openvirtprinter watch --nup 2x2 --paper A4 --printer "Brother MFC-9332CDW Printer"
 ```
 
 With no folder given it watches wherever the capture host writes. Every new PDF
@@ -253,7 +253,7 @@ It also takes every layout option of `impose`.
 
 ### impose
 
-`openleanprint impose <in.pdf> <out.pdf> [options]`
+`openvirtprinter impose <in.pdf> <out.pdf> [options]`
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -274,7 +274,7 @@ It also takes every layout option of `impose`.
 
 ### print
 
-`openleanprint print <in.pdf> [options]`
+`openvirtprinter print <in.pdf> [options]`
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -337,17 +337,17 @@ Two practical notes:
 Test without paper by printing to **Microsoft Print to PDF** with `--out`:
 
 ```powershell
-openleanprint print out.pdf --printer "Microsoft Print to PDF" --out proof.pdf
+openvirtprinter print out.pdf --printer "Microsoft Print to PDF" --out proof.pdf
 ```
 
 ## Where your files live
 
 | What | Where |
 |---|---|
-| Captured print jobs (service) | `%ProgramData%\Open-LeanPrint\captured\<your SID>` — deleted as the app takes them |
-| Captured print jobs (app or console host) | `%LOCALAPPDATA%\Open-LeanPrint\captured` |
-| What the service did | `%ProgramData%\Open-LeanPrint\service.log` |
-| App settings | `%APPDATA%\Open-LeanPrint\settings.json` |
+| Captured print jobs (service) | `%ProgramData%\OpenVirtPrinter\captured\<your SID>` — deleted as the app takes them |
+| Captured print jobs (app or console host) | `%LOCALAPPDATA%\OpenVirtPrinter\captured` |
+| What the service did | `%ProgramData%\OpenVirtPrinter\service.log` |
+| App settings | `%APPDATA%\OpenVirtPrinter\settings.json` |
 | Imposed output from `watch` | `<watched folder>\imposed` |
 
 ### How long captured jobs are kept
@@ -407,19 +407,19 @@ as `C:\Users\Public\Downloads`, and run it from there.
 
 **There is no tray icon.** Windows 11 keeps new notification-area icons
 hidden: click the chevron next to the clock ("Show hidden icons") and drag
-Open-LeanPrint onto the taskbar if you want it there permanently. Whether the app
-is running at all is answered by `%APPDATA%\Open-LeanPrint\app.log`, which
+OpenVirtPrinter onto the taskbar if you want it there permanently. Whether the app
+is running at all is answered by `%APPDATA%\OpenVirtPrinter\app.log`, which
 records every start with account and session.
 
 **I printed and nothing happened.** Look at
-`%ProgramData%\Open-LeanPrint\service.log` first. A `Captured job #n` line means
-the job did arrive and only the display was missing: open Open-LeanPrint from the
+`%ProgramData%\OpenVirtPrinter\service.log` first. A `Captured job #n` line means
+the job did arrive and only the display was missing: open OpenVirtPrinter from the
 Start menu and the waiting jobs are in the pool. No such line means nothing
 reached the service — check that it is running with
-`Get-Service OpenLeanPrintCapture`.
+`Get-Service OpenVirtPrinterCapture`.
 
 **The printer appears but nothing is captured.** Something must be listening on
-the port the printer was registered with — the **Open-LeanPrint Capture** service
+the port the printer was registered with — the **OpenVirtPrinter Capture** service
 if you installed the .msi, otherwise the app or the console host.
 
 **Windows did not create the printer.** Its IPP class driver only creates a
@@ -428,7 +428,7 @@ the host window while adding the printer: a `GetPrinterAttributes` line means
 Windows is talking to it.
 
 **The print came out scaled or off-centre.** Check that the printer's paper
-matches the sheet size you imposed for. Open-LeanPrint picks the matching paper,
+matches the sheet size you imposed for. OpenVirtPrinter picks the matching paper,
 but a driver forced to a different size will scale.
 
 **A job in the pool will not load.** The PDF may be encrypted or damaged; the
@@ -437,7 +437,7 @@ app reports the file and keeps the others.
 **Duplex was ignored, or came out flipped the wrong way.** Some drivers report
 no duplex support; the run then prints single-sided and says so in the status
 line, which is worth reading before blaming the layout. If two-sided printing
-happens but on the wrong edge, check the printer's own default: Open-LeanPrint
+happens but on the wrong edge, check the printer's own default: OpenVirtPrinter
 asks for long or short edge exactly as Windows defines it, but a driver whose
 private settings say otherwise can still have the last word. Windows' own
 setting is `Get-PrintConfiguration -PrinterName "…"`.

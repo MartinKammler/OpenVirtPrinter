@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Open-LeanPrint installer.
+  The OpenVirtPrinter installer.
 
   It exists because the app alone cannot finish the job: creating a Windows
   printer queue needs administrator rights, and an installer already has them.
   So installing sets up the virtual printer too, and the user can print into
-  Open-LeanPrint straight away instead of hunting for a setup step.
+  OpenVirtPrinter straight away instead of hunting for a setup step.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <!--
-    The UpgradeCode is fixed for ever: it is what says "this is Open-LeanPrint",
-    and it is how Windows finds an older copy to replace.
+    The UpgradeCode is fixed for ever: it is what says "this is OpenVirtPrinter",
+    and it is how Windows finds an older copy to replace. It is the same one
+    Open-LeanPrint used, which this project grew out of - so installing
+    OpenVirtPrinter over Open-LeanPrint replaces it instead of putting a second
+    printer and a second service, fighting over the same port, next to it.
 
     The ProductCode changes with the version and only with the version, which is
     a narrower rule than it first appears and both halves matter. Left to itself
@@ -27,7 +30,7 @@
     new version, new code - and the last group spells the version out, which
     keeps it readable and keeps two releases from ever colliding.
   -->
-  <Package Name="Open-LeanPrint"
+  <Package Name="OpenVirtPrinter"
            Manufacturer="Martin Kammler"
            Version="$(ProductVersion)"
            ProductCode="$(ProductCode)"
@@ -37,12 +40,12 @@
 
     <SummaryInformation Description="Pool print jobs, impose them N-up or as a booklet, and print the result." />
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-                  DowngradeErrorMessage="A newer version of Open-LeanPrint is already installed." />
+                  DowngradeErrorMessage="A newer version of OpenVirtPrinter is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <Icon Id="AppIcon" SourceFile="..\src\OpenLeanPrint.App\Assets\OpenLeanPrint.ico" />
+    <Icon Id="AppIcon" SourceFile="..\src\OpenVirtPrinter.App\Assets\OpenVirtPrinter.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/MartinKammler/Open-LeanPrint" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/MartinKammler/OpenVirtPrinter" />
     <Property Id="ARPNOREPAIR" Value="1" />
 
 
@@ -54,12 +57,12 @@
     <ui:WixUI Id="WixUI_Minimal" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="INSTALLFOLDER" Name="Open-LeanPrint" />
+      <Directory Id="INSTALLFOLDER" Name="OpenVirtPrinter" />
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="StartupFolder" />
 
-    <Feature Id="Main" Title="Open-LeanPrint" Level="1">
+    <Feature Id="Main" Title="OpenVirtPrinter" Level="1">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentGroupRef Id="SetupFiles" />
       <ComponentGroupRef Id="Shortcuts" />
@@ -96,12 +99,12 @@
     <ComponentGroup Id="Shortcuts">
       <Component Directory="ProgramMenuFolder" Guid="a1f2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d">
         <Shortcut Id="StartMenuShortcut"
-                  Name="Open-LeanPrint"
+                  Name="OpenVirtPrinter"
                   Description="Pool print jobs and put several pages on one sheet"
-                  Target="[INSTALLFOLDER]OpenLeanPrint.exe"
+                  Target="[INSTALLFOLDER]OpenVirtPrinter.exe"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="AppIcon" />
-        <RegistryValue Root="HKCU" Key="Software\OpenLeanPrint" Name="StartMenu"
+        <RegistryValue Root="HKCU" Key="Software\OpenVirtPrinter" Name="StartMenu"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>
 
@@ -109,13 +112,13 @@
            listening when you print, and nobody wants a window for that. -->
       <Component Directory="StartupFolder" Guid="b2e3d4c5-6f7a-4b8c-9d0e-1f2a3b4c5d6e">
         <Shortcut Id="StartupShortcut"
-                  Name="Open-LeanPrint"
+                  Name="OpenVirtPrinter"
                   Description="Collect print jobs in the background"
-                  Target="[INSTALLFOLDER]OpenLeanPrint.exe"
+                  Target="[INSTALLFOLDER]OpenVirtPrinter.exe"
                   Arguments="--tray"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="AppIcon" />
-        <RegistryValue Root="HKCU" Key="Software\OpenLeanPrint" Name="Startup"
+        <RegistryValue Root="HKCU" Key="Software\OpenVirtPrinter" Name="Startup"
                        Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </ComponentGroup>
@@ -251,7 +254,7 @@
     -->
     <CustomAction Id="LaunchApp"
                   Directory="INSTALLFOLDER"
-                  ExeCommand="explorer.exe &quot;[StartupFolder]Open-LeanPrint.lnk&quot;"
+                  ExeCommand="explorer.exe &quot;[StartupFolder]OpenVirtPrinter.lnk&quot;"
                   Execute="immediate" Return="asyncNoWait" />
 
     <InstallExecuteSequence>

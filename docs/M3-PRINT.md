@@ -35,19 +35,19 @@ Three details make the output WYSIWYG rather than "roughly the right size":
 
 | Path | What |
 |---|---|
-| `src/OpenLeanPrint.Print/PdfPrinter.cs` | Print a PDF to a named printer; list installed printers. |
-| `src/OpenLeanPrint.Print/PdfRasterizer.cs` | PDF page → GDI+ bitmap (PDFtoImage/PDFium). |
-| `src/OpenLeanPrint.Print/PaperMatch.cs` | Sheet size → the driver's matching paper size. |
-| `src/OpenLeanPrint.Print/PagePlacement.cs` | Pure geometry: fit a sheet onto a page. |
-| `src/OpenLeanPrint.Cli` | `print` and `list-printers` commands. |
-| `tests/OpenLeanPrint.Print.Tests` | Geometry/paper-matching (any OS) + GDI+ tests (Windows). |
+| `src/OpenVirtPrinter.Print/PdfPrinter.cs` | Print a PDF to a named printer; list installed printers. |
+| `src/OpenVirtPrinter.Print/PdfRasterizer.cs` | PDF page → GDI+ bitmap (PDFtoImage/PDFium). |
+| `src/OpenVirtPrinter.Print/PaperMatch.cs` | Sheet size → the driver's matching paper size. |
+| `src/OpenVirtPrinter.Print/PagePlacement.cs` | Pure geometry: fit a sheet onto a page. |
+| `src/OpenVirtPrinter.Cli` | `print` and `list-printers` commands. |
+| `tests/OpenVirtPrinter.Print.Tests` | Geometry/paper-matching (any OS) + GDI+ tests (Windows). |
 
 ### Why `net8.0` and not `net8.0-windows`
 
-Printing is Windows-only, but `OpenLeanPrint.Print` targets plain **net8.0** and
+Printing is Windows-only, but `OpenVirtPrinter.Print` targets plain **net8.0** and
 marks its Windows-only surface `[SupportedOSPlatform("windows")]`. The
 platform-compatibility analyser then enforces the guards, the CLI stays
-single-TFM (so `dotnet run --project src/OpenLeanPrint.Cli -- …` keeps working
+single-TFM (so `dotnet run --project src/OpenVirtPrinter.Cli -- …` keeps working
 without `-f`), and the whole solution still builds and tests on Linux/CI.
 `PDFtoImage` (MIT) supplies PDFium, whose native binaries include **win-arm64** —
 required for Windows on ARM.
@@ -56,13 +56,13 @@ required for Windows on ARM.
 
 ```powershell
 # Which printers are there? (* marks the Windows default)
-dotnet run --project src/OpenLeanPrint.Cli -- list-printers
+dotnet run --project src/OpenVirtPrinter.Cli -- list-printers
 
 # Print an imposed sheet set to a printer
-dotnet run --project src/OpenLeanPrint.Cli -- print out-4up.pdf --printer "Brother MFC-9332CDW Printer"
+dotnet run --project src/OpenVirtPrinter.Cli -- print out-4up.pdf --printer "Brother MFC-9332CDW Printer"
 
 # Paper-free proof: print through the PDF driver into a file
-dotnet run --project src/OpenLeanPrint.Cli -- print out-4up.pdf --printer "Microsoft Print to PDF" --out proof.pdf
+dotnet run --project src/OpenVirtPrinter.Cli -- print out-4up.pdf --printer "Microsoft Print to PDF" --out proof.pdf
 ```
 
 Options for `print`:
@@ -86,11 +86,11 @@ imposed (and optionally printed) by itself, no GUI needed. With no folder given
 it watches wherever the capture host writes:
 
 ```powershell
-dotnet run --project src/OpenLeanPrint.Cli -- watch --nup 2x2 --paper A4 --margin 8 `
+dotnet run --project src/OpenVirtPrinter.Cli -- watch --nup 2x2 --paper A4 --margin 8 `
     --printer "Brother MFC-9332CDW Printer"
 
 # …or any other folder:
-dotnet run --project src/OpenLeanPrint.Cli -- watch C:\scans --nup 2x2
+dotnet run --project src/OpenVirtPrinter.Cli -- watch C:\scans --nup 2x2
 ```
 
 | Option | Meaning | Default |
@@ -104,7 +104,7 @@ dotnet run --project src/OpenLeanPrint.Cli -- watch C:\scans --nup 2x2
 It takes the same layout options as `impose` (`--nup`, `--booklet`, `--paper`,
 `--margin`, `--gutter`). Ctrl+C stops it cleanly.
 
-Arrival detection lives in `CapturedFolderWatcher` (in `OpenLeanPrint.Capture`),
+Arrival detection lives in `CapturedFolderWatcher` (in `OpenVirtPrinter.Capture`),
 shared with the desktop app and covered by tests. Two details matter in
 practice: a file-creation event fires long before the writer is finished, so
 each job is only picked up once it has stopped growing *and* can be opened
@@ -140,7 +140,7 @@ no paper used:
    not been looked at yet (nobody was at the printer), so hardware margins and
    colour on paper are still unconfirmed.
 
-Automated: 33 tests in `OpenLeanPrint.Print.Tests` (163 in the solution). The
+Automated: 33 tests in `OpenVirtPrinter.Print.Tests` (163 in the solution). The
 geometry and paper-matching tests run on any OS; the GDI+/PDFium ones are
 `[WindowsFact]` and skip themselves elsewhere. The suite deliberately does **not**
 spool a real job — that stays a manual check, so `dotnet test` has no side

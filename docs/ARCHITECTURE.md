@@ -1,6 +1,6 @@
-# Open-LeanPrint architecture
+# OpenVirtPrinter architecture
 
-Open-LeanPrint is a driverless, ARM64-friendly print utility. This document explains
+OpenVirtPrinter is a driverless, ARM64-friendly print utility. This document explains
 the pipeline, the capture strategy, why it is chosen over the classic
 virtual-driver approach, and how the code is organised.
 
@@ -25,7 +25,7 @@ That model is a poor fit for the direction Windows is moving:
 Conclusion: **do not ship a printer driver.** Reuse Microsoft's in-box driver
 and capture the job in user mode.
 
-## 2. The Open-LeanPrint pipeline
+## 2. The OpenVirtPrinter pipeline
 
 ```
 ┌─────────────┐   prints to    ┌───────────────────────────┐
@@ -35,13 +35,13 @@ and capture the job in user mode.
                                              │ IPP  (application/pdf)
                                              ▼
                              ┌───────────────────────────────┐
-                             │ Open-LeanPrint loopback IPP service │  ← Capture
+                             │ OpenVirtPrinter loopback IPP service │  ← Capture
                              │ (localhost, user mode)         │
                              └───────────────┬───────────────┘
                                              │ PDF document
                                              ▼
                              ┌───────────────────────────────┐
-                             │ Job pool (OpenLeanPrint.Core)      │  ← combine jobs
+                             │ Job pool (OpenVirtPrinter.Core)      │  ← combine jobs
                              └───────────────┬───────────────┘
                                              │ SourcePages
                                              ▼
@@ -64,13 +64,13 @@ and capture the job in user mode.
 ## 3. Capture: a local loopback IPP printer
 
 The capture layer registers a **local printer** that Windows drives with its
-**in-box IPP class driver**, pointed at a loopback IPP endpoint that Open-LeanPrint
-hosts (`ipp://localhost:PORT/leanprint`). When the user prints:
+**in-box IPP class driver**, pointed at a loopback IPP endpoint that OpenVirtPrinter
+hosts (`ipp://localhost:PORT/openvirtprinter`). When the user prints:
 
 1. Windows renders the job and sends it to our endpoint via IPP.
 2. The document arrives as **PDF** (`application/pdf`) — the modern print path's
    native transfer format — or PWG/PCLm raster as a fallback.
-3. Open-LeanPrint parses the PDF's page sizes and hands a `PrintDocument` to the pool.
+3. OpenVirtPrinter parses the PDF's page sizes and hands a `PrintDocument` to the pool.
 
 Why this is the right call:
 
@@ -94,7 +94,7 @@ Why this is the right call:
   bitmaps for the on-screen preview and, ultimately, to the output surface.
 - The preview draws each `Sheet` from an `ImpositionResult`: it paints the sheet
   media, then each `PlacedPage` into its `DestRect` (applying `Rotation`). The
-  geometry is already computed by `OpenLeanPrint.Core`, so the preview and the final
+  geometry is already computed by `OpenVirtPrinter.Core`, so the preview and the final
   output share the exact same layout — true WYSIWYG.
 - **License note:** Ghostscript and MuPDF (both AGPL) are deliberately avoided
   so the project can stay permissively (MIT) licensed.
@@ -103,10 +103,10 @@ Why this is the right call:
 
 Implemented in two steps, which keeps the portable part portable:
 
-1. **Build an output PDF** from the imposed sheets (`OpenLeanPrint.Compose`,
+1. **Build an output PDF** from the imposed sheets (`OpenVirtPrinter.Compose`,
    PdfSharpCore). Pure vector, platform-neutral, and it doubles as the artefact
    the preview shows and the user can save.
-2. **Print that PDF** (`OpenLeanPrint.Print`): the Windows spooler cannot render
+2. **Print that PDF** (`OpenVirtPrinter.Print`): the Windows spooler cannot render
    PDF, so each sheet is rasterised with PDFium and drawn onto the printer's
    `Graphics` — matching the driver's paper size to the sheet and mapping it 1:1
    onto the page. Works with any installed driver.
@@ -117,7 +117,7 @@ Details and the WYSIWYG pitfalls: [M3-PRINT.md](M3-PRINT.md).
 
 ## 6. Coordinate system & units
 
-`OpenLeanPrint.Core` works in **PostScript points (1/72")** with a **top-left
+`OpenVirtPrinter.Core` works in **PostScript points (1/72")** with a **top-left
 origin** (X right, Y down) to match UI toolkits. PDF uses a bottom-left origin;
 the renderer/output layer converts. See `Geometry.cs`.
 
@@ -150,14 +150,14 @@ Small facts with large consequences, each found the hard way:
 
 | Project | State | Responsibility |
 |---|---|---|
-| `OpenLeanPrint.Core` | **Implemented, tested** | Domain model (`PrintDocument`, `PrintJobPool`, `SourcePage`) and imposition engine (`NUpImposer`, `BookletImposer`). Platform-neutral. |
-| `OpenLeanPrint.Capture` (+ `.Host`) | **Implemented, verified on Windows** | Loopback IPP service + printer registration; PDF page extraction. |
-| `OpenLeanPrint.Compose` | **Implemented, tested** | Imposed sheets → output PDF (PdfSharpCore). Platform-neutral. |
-| `OpenLeanPrint.Print` | **Implemented, verified via the PDF driver** | PDF → printer: PDFium raster + `System.Drawing.Printing`. Windows-only at runtime. |
-| `OpenLeanPrint.Cli` | **Implemented** | `impose`, `sample`, `print`, `list-printers`. |
-| `OpenLeanPrint.App` | Planned | WinUI 3 desktop app: pool list, WYSIWYG preview, settings, print. Windows, ARM64 + x64. |
+| `OpenVirtPrinter.Core` | **Implemented, tested** | Domain model (`PrintDocument`, `PrintJobPool`, `SourcePage`) and imposition engine (`NUpImposer`, `BookletImposer`). Platform-neutral. |
+| `OpenVirtPrinter.Capture` (+ `.Host`) | **Implemented, verified on Windows** | Loopback IPP service + printer registration; PDF page extraction. |
+| `OpenVirtPrinter.Compose` | **Implemented, tested** | Imposed sheets → output PDF (PdfSharpCore). Platform-neutral. |
+| `OpenVirtPrinter.Print` | **Implemented, verified via the PDF driver** | PDF → printer: PDFium raster + `System.Drawing.Printing`. Windows-only at runtime. |
+| `OpenVirtPrinter.Cli` | **Implemented** | `impose`, `sample`, `print`, `list-printers`. |
+| `OpenVirtPrinter.App` | Planned | WinUI 3 desktop app: pool list, WYSIWYG preview, settings, print. Windows, ARM64 + x64. |
 
-Keeping `OpenLeanPrint.Core` free of Windows dependencies is a deliberate rule: it
+Keeping `OpenVirtPrinter.Core` free of Windows dependencies is a deliberate rule: it
 keeps the geometric core unit-testable on any OS/CI, which is where correctness
 bugs would otherwise be expensive to catch.
 

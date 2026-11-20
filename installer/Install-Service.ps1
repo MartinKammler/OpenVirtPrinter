@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Registers and starts the Open-LeanPrint capture service.
+    Registers and starts the OpenVirtPrinter capture service.
 
 .DESCRIPTION
     The virtual printer only works while something is listening on the loopback
@@ -21,12 +21,12 @@
 [CmdletBinding()]
 param(
     [string]$Exe,
-    [string]$ServiceName = "OpenLeanPrintCapture",
+    [string]$ServiceName = "OpenVirtPrinterCapture",
     [string]$LogPath
 )
 
 $ErrorActionPreference = "Stop"
-if (-not $Exe) { $Exe = Join-Path $PSScriptRoot "OpenLeanPrint.Capture.Host.exe" }
+if (-not $Exe) { $Exe = Join-Path $PSScriptRoot "OpenVirtPrinter.Capture.Host.exe" }
 if (-not $LogPath) { $LogPath = Join-Path $PSScriptRoot "service-setup.log" }
 
 function Write-Log([string]$message) {
@@ -37,6 +37,18 @@ function Write-Log([string]$message) {
 
 try {
     if (-not (Test-Path $Exe)) { Write-Log "Capture host not found at $Exe."; exit 1 }
+
+    # The service of the same program under its earlier name holds the same
+    # port; with both registered, whichever starts first wins and the other
+    # fails. Upgrading removes it already - this is for when that went wrong.
+    foreach ($old in @("OpenLeanPrintCapture")) {
+        if (Get-Service -Name $old -ErrorAction SilentlyContinue) {
+            Write-Log "Removing the old service '$old'."
+            try { Stop-Service -Name $old -Force -ErrorAction SilentlyContinue } catch { }
+            & sc.exe delete $old | Out-Null
+            Start-Sleep -Seconds 2
+        }
+    }
 
     if (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue) {
         Write-Log "Service already registered; replacing it so it runs the current binary."
@@ -52,8 +64,8 @@ try {
 
     New-Service -Name $ServiceName `
                 -BinaryPathName $binaryPath `
-                -DisplayName "Open-LeanPrint Capture" `
-                -Description "Receives print jobs sent to the Open-LeanPrint virtual printer." `
+                -DisplayName "OpenVirtPrinter Capture" `
+                -Description "Receives print jobs sent to the OpenVirtPrinter virtual printer." `
                 -StartupType Automatic | Out-Null
 
     # If it dies, bring it back: without the listener the printer swallows jobs.

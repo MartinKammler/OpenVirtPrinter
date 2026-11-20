@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the Open-LeanPrint installer (.msi).
+    Builds the OpenVirtPrinter installer (.msi).
 
 .DESCRIPTION
     Publishes the desktop app self-contained, then packages it with WiX.
@@ -56,12 +56,12 @@ if (-not $Output) { $Output = Join-Path $repo "dist" }
 $now = (Get-Date).ToUniversalTime()
 $stamp = "{0}.{1}" -f ($now - [datetime]"2026-01-01").Days, ($now.Hour * 60 + $now.Minute)
 
-Write-Host "Building the Open-LeanPrint installer" -ForegroundColor Cyan
+Write-Host "Building the OpenVirtPrinter installer" -ForegroundColor Cyan
 Write-Host "  runtime : $Runtime"
 
 # --- 1. the app itself ------------------------------------------------------
 if (Test-Path $publish) { Remove-Item $publish -Recurse -Force }
-dotnet publish (Join-Path $repo "src\OpenLeanPrint.App\OpenLeanPrint.App.csproj") `
+dotnet publish (Join-Path $repo "src\OpenVirtPrinter.App\OpenVirtPrinter.App.csproj") `
     --configuration Release --runtime $Runtime --self-contained true `
     -p:DebugType=None -p:BuildStamp=$stamp --output $publish | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
@@ -69,12 +69,12 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 # The console host goes in too. Printer setup runs as SYSTEM in session 0,
 # where a WPF process has no desktop to start on - a console host does. Both
 # publish into the same folder and share the one copy of the runtime.
-dotnet publish (Join-Path $repo "src\OpenLeanPrint.Capture.Host\OpenLeanPrint.Capture.Host.csproj") `
+dotnet publish (Join-Path $repo "src\OpenVirtPrinter.Capture.Host\OpenVirtPrinter.Capture.Host.csproj") `
     --configuration Release --runtime $Runtime --self-contained true `
     -p:DebugType=None -p:BuildStamp=$stamp --output $publish | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "publishing the capture host failed." }
 
-$exe = Join-Path $publish "OpenLeanPrint.exe"
+$exe = Join-Path $publish "OpenVirtPrinter.exe"
 if (-not (Test-Path $exe)) { throw "Expected $exe after publishing." }
 Write-Host "  published $((Get-ChildItem $publish -Recurse -File).Count) files"
 
@@ -112,16 +112,16 @@ $platform = switch -Wildcard ($Runtime) {
 }
 Write-Host "  platform: $platform"
 
-dotnet build (Join-Path $installer "OpenLeanPrint.Installer.wixproj") `
+dotnet build (Join-Path $installer "OpenVirtPrinter.Installer.wixproj") `
     --configuration Release -v minimal -p:ProductVersion=$version -p:ProductCode=$productCode -p:Platform=$platform
 if ($LASTEXITCODE -ne 0) { throw "The WiX build failed." }
 
-$msi = Get-ChildItem (Join-Path $installer "bin") -Recurse -Filter "OpenLeanPrint.msi" |
+$msi = Get-ChildItem (Join-Path $installer "bin") -Recurse -Filter "OpenVirtPrinter.msi" |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $msi) { throw "No .msi was produced." }
 
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
-$target = Join-Path $Output "Open-LeanPrint-$Runtime.msi"
+$target = Join-Path $Output "OpenVirtPrinter-$Runtime.msi"
 Copy-Item $msi.FullName $target -Force
 
 # --- 4. signing -------------------------------------------------------------

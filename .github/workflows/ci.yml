@@ -24,13 +24,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore
-        run: dotnet restore OpenLeanPrint.sln
+        run: dotnet restore OpenVirtPrinter.sln
 
       - name: Build
-        run: dotnet build OpenLeanPrint.sln --configuration Release --no-restore
+        run: dotnet build OpenVirtPrinter.sln --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test OpenLeanPrint.sln --configuration Release --no-build
+        run: dotnet test OpenVirtPrinter.sln --configuration Release --no-build
 
   windows:
     name: Windows (printing + app)
@@ -45,9 +45,9 @@ jobs:
 
       # The Windows solution adds the WPF app to everything the Linux job builds.
       - name: Build everything (incl. the WPF app)
-        run: dotnet build OpenLeanPrint.Windows.sln --configuration Release
+        run: dotnet build OpenVirtPrinter.Windows.sln --configuration Release
 
       # Same test suite as Linux, but here the GDI+/spooler tests actually run
       # instead of skipping.
       - name: Test
-        run: dotnet test OpenLeanPrint.sln --configuration Release
+        run: dotnet test OpenVirtPrinter.sln --configuration Release

@@ -13,24 +13,24 @@ the desktop GUI build on top of it later.
 
 | Path | What |
 |---|---|
-| `src/OpenLeanPrint.Compose/PdfImposer.cs` | `ImpositionResult` → output PDF (places pages via PdfSharpCore). |
-| `src/OpenLeanPrint.Cli` | `openleanprint` CLI: `impose` and `sample`. |
-| `tests/OpenLeanPrint.Compose.Tests` | Sheet count / size / validity tests (any OS). |
+| `src/OpenVirtPrinter.Compose/PdfImposer.cs` | `ImpositionResult` → output PDF (places pages via PdfSharpCore). |
+| `src/OpenVirtPrinter.Cli` | `openvirtprinter` CLI: `impose` and `sample`. |
+| `tests/OpenVirtPrinter.Compose.Tests` | Sheet count / size / validity tests (any OS). |
 
 ## CLI usage
 
 ```bash
 # Impose a captured PDF 4-up on A4 with an 8 mm margin and 6 pt gutter:
-dotnet run --project src/OpenLeanPrint.Cli -- \
+dotnet run --project src/OpenVirtPrinter.Cli -- \
     impose captured/job-0002.pdf out-4up.pdf --nup 2x2 --paper A4 --margin 8 --gutter 6
 
 # 2-up, booklet, or a plain count:
-dotnet run --project src/OpenLeanPrint.Cli -- impose in.pdf out-2up.pdf --nup 1x2
-dotnet run --project src/OpenLeanPrint.Cli -- impose in.pdf booklet.pdf --booklet --paper A4
-dotnet run --project src/OpenLeanPrint.Cli -- impose in.pdf out.pdf --nup 4   # 4 => 2x2
+dotnet run --project src/OpenVirtPrinter.Cli -- impose in.pdf out-2up.pdf --nup 1x2
+dotnet run --project src/OpenVirtPrinter.Cli -- impose in.pdf booklet.pdf --booklet --paper A4
+dotnet run --project src/OpenVirtPrinter.Cli -- impose in.pdf out.pdf --nup 4   # 4 => 2x2
 
 # Make a colored sample PDF to experiment with:
-dotnet run --project src/OpenLeanPrint.Cli -- sample sample.pdf --pages 8
+dotnet run --project src/OpenVirtPrinter.Cli -- sample sample.pdf --pages 8
 ```
 
 Options for `impose`:
@@ -71,5 +71,5 @@ each page 90° to fill its cell.
 ## Next
 
 - On-screen raster preview (PDFium) for a live WYSIWYG dialog.
-- `OpenLeanPrint.App` (WinUI 3): job pool, preset buttons (2-up/4-up/booklet),
+- `OpenVirtPrinter.App` (WinUI 3): job pool, preset buttons (2-up/4-up/booklet),
   live preview, print.

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Registers a local Windows printer that points at the Open-LeanPrint loopback
+    Registers a local Windows printer that points at the OpenVirtPrinter loopback
     IPP capture service, using the in-box Microsoft IPP Class Driver (no
     third-party print driver required, Windows Protected Print compatible).
 
@@ -12,10 +12,10 @@
     TCP port the capture host listens on. Default 6310.
 
 .PARAMETER ResourcePath
-    Resource path of the print queue. Default "leanprint".
+    Resource path of the print queue. Default "openvirtprinter".
 
 .PARAMETER Name
-    Printer name to create. Default "Open-LeanPrint".
+    Printer name to create. Default "OpenVirtPrinter".
 
 .EXAMPLE
     .\Register-Printer.ps1 -Port 6310
@@ -23,8 +23,8 @@
 [CmdletBinding()]
 param(
     [int]$Port = 6310,
-    [string]$ResourcePath = "leanprint",
-    [string]$Name = "Open-LeanPrint"
+    [string]$ResourcePath = "openvirtprinter",
+    [string]$Name = "OpenVirtPrinter"
 )
 
 $ErrorActionPreference = "Stop"
@@ -55,7 +55,7 @@ finally { if ($tcp) { $tcp.Close() } }
 if (-not $reachable) {
     Write-Warning "Nothing is listening on localhost:$Port."
     Write-Host   "Start the capture host first, in another window:"
-    Write-Host   "    dotnet run --project src/OpenLeanPrint.Capture.Host -- --port $Port"
+    Write-Host   "    dotnet run --project src/OpenVirtPrinter.Capture.Host -- --port $Port"
     Write-Host   "Then re-run this script. (Windows validates the URL during add, so the host must be up.)"
     return
 }

@@ -1,19 +1,19 @@
 <#
 .SYNOPSIS
-    Removes the Open-LeanPrint printer created by Register-Printer.ps1.
+    Removes the OpenVirtPrinter printer created by Register-Printer.ps1.
 
 .DESCRIPTION
     Run elevated ("Run as administrator"). Removes any printer whose name matches
-    -Name, or whose port points at the Open-LeanPrint loopback URL.
+    -Name, or whose port points at the OpenVirtPrinter loopback URL.
 
 .PARAMETER Port
     TCP port used when registering. Default 6310.
 
 .PARAMETER ResourcePath
-    Resource path used when registering. Default "leanprint".
+    Resource path used when registering. Default "openvirtprinter".
 
 .PARAMETER Name
-    Printer name used when registering. Default "Open-LeanPrint".
+    Printer name used when registering. Default "OpenVirtPrinter".
 
 .EXAMPLE
     .\Unregister-Printer.ps1 -Port 6310
@@ -21,8 +21,8 @@
 [CmdletBinding()]
 param(
     [int]$Port = 6310,
-    [string]$ResourcePath = "leanprint",
-    [string]$Name = "Open-LeanPrint"
+    [string]$ResourcePath = "openvirtprinter",
+    [string]$Name = "OpenVirtPrinter"
 )
 
 $ErrorActionPreference = "Stop"
@@ -37,7 +37,7 @@ $printers = Get-Printer | Where-Object {
 }
 
 if (-not $printers) {
-    Write-Host "No matching Open-LeanPrint printer found."
+    Write-Host "No matching OpenVirtPrinter printer found."
     return
 }
 

@@ -1,4 +1,4 @@
-# Open-LeanPrint roadmap
+# OpenVirtPrinter roadmap
 
 **Where it stands.** M0 to M4 are done and released; the app, the capture
 service, the installer and the packaging all work and are verified on Windows 11
@@ -27,17 +27,17 @@ milestone is meant to be independently reviewable.
 
 ## ✅ M1 — Capture prototype (done, verified end-to-end on Windows)
 
-Goal: print from a real app and receive the PDF in Open-LeanPrint, with **no
+Goal: print from a real app and receive the PDF in OpenVirtPrinter, with **no
 third-party driver**. See [M1-CAPTURE.md](M1-CAPTURE.md) for details.
 
-- ✅ `OpenLeanPrint.Capture`: loopback **IPP service** (`localhost:PORT`) —
+- ✅ `OpenVirtPrinter.Capture`: loopback **IPP service** (`localhost:PORT`) —
   handles Get-Printer-Attributes, Validate-Job, Print-Job, Create-Job/Send-Document.
 - ✅ IPP wire-format codec (`IppReader`/`IppWriter`), unit-tested.
 - ✅ Full IPP Everywhere printer-attribute set (the in-box IPP class driver
   requires it before it will create the queue).
 - ✅ Accept a job, store the incoming `application/pdf`.
 - ✅ Extract page count and page sizes → build a `PrintDocument`.
-- ✅ Runnable `OpenLeanPrint.Capture.Host` + loopback integration tests (green on CI).
+- ✅ Runnable `OpenVirtPrinter.Capture.Host` + loopback integration tests (green on CI).
 - ✅ **Verified on Windows 11**: `Add-Printer -IppURL` attaches the **Microsoft
   IPP Class Driver** to the loopback URL; printing from a real app is captured
   via Create-Job/Send-Document as **application/pdf** and parsed (e.g. a 4-page
@@ -48,10 +48,10 @@ both automated on Linux and confirmed end-to-end on Windows.
 
 ## ✅ M2 — Render & compose (done)
 
-- ✅ `OpenLeanPrint.Compose`: imposes an `ImpositionResult` into an output PDF —
+- ✅ `OpenVirtPrinter.Compose`: imposes an `ImpositionResult` into an output PDF —
   each source page placed with the computed position, scale and rotation
   (PdfSharpCore, vector, no rasterisation). N-up and booklet.
-- ✅ `OpenLeanPrint.Cli` (`impose` / `sample`) to run it on a captured PDF.
+- ✅ `OpenVirtPrinter.Cli` (`impose` / `sample`) to run it on a captured PDF.
 - ✅ Verified by tests + visual raster check (4-up row order, booklet order,
   90° rotation for stacked layouts). See [M2-IMPOSE.md](M2-IMPOSE.md).
 - ✅ On-screen **raster preview** (PDFium via `PdfRasterizer.RenderPagePng`).
@@ -63,7 +63,7 @@ in the desktop app (see [M4-APP.md](M4-APP.md)).
 ## ◑ M3 — Forward to a printer (implemented; physical print still to confirm)
 
 - ✅ Compose an **output PDF** from the imposed sheets (done in M2).
-- ✅ `OpenLeanPrint.Print`: rasterises each sheet with PDFium and prints it via
+- ✅ `OpenVirtPrinter.Print`: rasterises each sheet with PDFium and prints it via
   `System.Drawing.Printing`, picking the driver paper size that matches the
   sheet and mapping it 1:1 onto the page.
 - ✅ CLI `print` and `list-printers`, with `--printer`, `--out`, `--copies`,
@@ -85,21 +85,21 @@ visual check on paper still open).
 
 ## ◑ M4 — App shell & UX (usable app; polish outstanding)
 
-- ✅ `OpenLeanPrint.App` (**WPF**, not WinUI 3 — it needs no extra runtime and is
+- ✅ `OpenVirtPrinter.App` (**WPF**, not WinUI 3 — it needs no extra runtime and is
   ARM64-native out of the box): pool list, reorder/remove, jobs combined onto
   shared sheets, presets (1/2/4/9-up, booklet), live preview, print, save PDF.
   See [M4-APP.md](M4-APP.md).
 - ✅ Settings persistence — layout, paper, margins, printer and the collecting
   toggle survive a restart.
 - ✅ Fill the pool from the capture host as jobs arrive ("Collect captured
-  jobs"), sharing `CapturedFolderWatcher` with `openleanprint watch`.
+  jobs"), sharing `CapturedFolderWatcher` with `openvirtprinter watch`.
 - ✅ Tray icon: closing the window while collecting only hides it, so jobs keep
   arriving; the tray menu restores, toggles collecting and quits.
 - ✅ Drag & drop onto the pool; an app icon.
 - ✅ Distributable build: `scripts/Publish-App.ps1` produces one self-contained
   executable per runtime (**ARM64 + x64**).
 - ✅ Installer: `scripts/Build-Installer.ps1` produces a signed **.msi** that
-  installs the app, creates the virtual printer and starts Open-LeanPrint at
+  installs the app, creates the virtual printer and starts OpenVirtPrinter at
   login — installing is the whole setup. `scripts/Build-Msix.ps1` still builds
   an .msix (app only; MSIX may not run install-time scripts), both using
   makeappx/signtool from a NuGet package rather than an SDK install.
@@ -130,7 +130,7 @@ visual check on paper still open).
 ## Later
 
 - ✅ **More than one language** (0.5.0). English, German, French and Spanish,
-  in `src/OpenLeanPrint.App/Strings*.resx`. The interface uses what people
+  in `src/OpenVirtPrinter.App/Strings*.resx`. The interface uses what people
   already read in Word - "Seiten pro Blatt" - and keeps the trade term
   (`ausschießen`) for the documentation. More languages are one file each; see
   CONTRIBUTING.
@@ -140,4 +140,4 @@ visual check on paper still open).
 - ✅ CI on every push: a **Linux** job (portable core, cross-platform tests) and
   a **Windows** job that builds the WPF app and actually runs the Windows-only
   tests instead of skipping them.
-- Keep `OpenLeanPrint.Core` platform-neutral and well-tested.
+- Keep `OpenVirtPrinter.Core` platform-neutral and well-tested.

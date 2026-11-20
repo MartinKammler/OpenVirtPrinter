@@ -3,7 +3,7 @@
     Removes what the capture service left in ProgramData.
 
 .DESCRIPTION
-    Uninstalling removed the program but left C:\ProgramData\OpenLeanPrint
+    Uninstalling removed the program but left C:\ProgramData\OpenVirtPrinter
     behind, captured jobs and log and all.
 
     Nothing in there is worth keeping. A captured job is spool output on its way
@@ -14,7 +14,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$DataFolder = (Join-Path $env:ProgramData "OpenLeanPrint"),
+    [string]$DataFolder = (Join-Path $env:ProgramData "OpenVirtPrinter"),
     [string]$LogPath
 )
 

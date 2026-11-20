@@ -50,7 +50,7 @@ jobs:
       # packaging but means the tests run against the runner's own runtime.
       - name: Test
         if: matrix.runtime == 'win-x64'
-        run: dotnet test OpenLeanPrint.sln --configuration Release
+        run: dotnet test OpenVirtPrinter.sln --configuration Release
 
       - name: Build the installer
         run: ./scripts/Build-Installer.ps1 -Runtime ${{ matrix.runtime }}
@@ -61,8 +61,8 @@ jobs:
         shell: pwsh
         run: |
           $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          $source = "dist/Open-LeanPrint-${{ matrix.runtime }}.msi"
-          $named = "dist/Open-LeanPrint-$version-${{ matrix.runtime }}.msi"
+          $source = "dist/OpenVirtPrinter-${{ matrix.runtime }}.msi"
+          $named = "dist/OpenVirtPrinter-$version-${{ matrix.runtime }}.msi"
           Move-Item $source $named -Force
           "version=$version" >> $env:GITHUB_OUTPUT
           "path=$named" >> $env:GITHUB_OUTPUT

@@ -1,4 +1,4 @@
-# Contributing to Open-LeanPrint
+# Contributing to OpenVirtPrinter
 
 Thanks for considering it. Bug reports, layout edge cases and printer
 compatibility reports are as welcome as code.
@@ -9,20 +9,20 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download). Nothing else â
 no Visual Studio, no Windows SDK, no print driver.
 
 ```bash
-git clone https://github.com/MartinKammler/Open-LeanPrint.git
-cd Open-LeanPrint
+git clone https://github.com/MartinKammler/OpenVirtPrinter.git
+cd OpenVirtPrinter
 dotnet test                              # the portable half, on any OS
-dotnet build OpenLeanPrint.Windows.sln   # everything, Windows only
+dotnet build OpenVirtPrinter.Windows.sln   # everything, Windows only
 ```
 
-**Two solutions on purpose.** `OpenLeanPrint.sln` contains everything that
+**Two solutions on purpose.** `OpenVirtPrinter.sln` contains everything that
 builds on Linux and macOS, and it is what CI builds and tests. The WPF app needs
-the Windows Desktop SDK, so it lives only in `OpenLeanPrint.Windows.sln`. Please
+the Windows Desktop SDK, so it lives only in `OpenVirtPrinter.Windows.sln`. Please
 do not add the app to the cross-platform solution.
 
 ## What the project cares about
 
-- **`OpenLeanPrint.Core` stays platform-neutral.** The geometry is the part that
+- **`OpenVirtPrinter.Core` stays platform-neutral.** The geometry is the part that
   is easy to get subtly wrong, so it must stay unit-testable on any OS. No
   Windows or native dependencies there.
 - **Windows-only code stays on `net8.0`** and is marked
@@ -65,7 +65,7 @@ their own habits:
 
 ## Languages
 
-Every text the app shows lives in `src/OpenLeanPrint.App/Strings.resx`
+Every text the app shows lives in `src/OpenVirtPrinter.App/Strings.resx`
 (English, and the fallback for anything a translation lacks) with one
 `Strings.<code>.resx` per language beside it. XAML refers to them as
 `{l:Loc Key}`, code as `Loc.Get("Key")`, `Loc.Format("Key", â€¦)` and

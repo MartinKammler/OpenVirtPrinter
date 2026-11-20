@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Stops and removes the Open-LeanPrint capture service.
+    Stops and removes the OpenVirtPrinter capture service.
 #>
 [CmdletBinding()]
-param([string]$ServiceName = "OpenLeanPrintCapture")
+param([string]$ServiceName = "OpenVirtPrinterCapture")
 
 $ErrorActionPreference = "SilentlyContinue"
 

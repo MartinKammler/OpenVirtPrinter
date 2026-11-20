@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Publishes the Open-LeanPrint desktop app as a single executable.
+    Publishes the OpenVirtPrinter desktop app as a single executable.
 
 .DESCRIPTION
     Produces a self-contained, single-file build that runs on a machine with no
@@ -41,10 +41,10 @@ if (-not $Runtime) {
 }
 
 $repo = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $repo "src\OpenLeanPrint.App\OpenLeanPrint.App.csproj"
+$project = Join-Path $repo "src\OpenVirtPrinter.App\OpenVirtPrinter.App.csproj"
 if (-not $Output) { $Output = Join-Path $repo "dist\$Runtime" }
 
-Write-Host "Publishing Open-LeanPrint" -ForegroundColor Cyan
+Write-Host "Publishing OpenVirtPrinter" -ForegroundColor Cyan
 Write-Host "  runtime        : $Runtime"
 Write-Host "  self-contained : $SelfContained"
 Write-Host "  output         : $Output"
@@ -61,7 +61,7 @@ dotnet publish $project `
 
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE." }
 
-$exe = Join-Path $Output "OpenLeanPrint.exe"
+$exe = Join-Path $Output "OpenVirtPrinter.exe"
 if (-not (Test-Path $exe)) { throw "Expected $exe, but it was not produced." }
 
 $size = [math]::Round((Get-Item $exe).Length / 1MB, 1)

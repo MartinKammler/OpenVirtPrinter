@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Asks a running Open-LeanPrint to stop, before its files are removed.
+    Asks a running OpenVirtPrinter to stop, before its files are removed.
 
 .DESCRIPTION
     Uninstalling while the app was running had three visible consequences: the
@@ -33,24 +33,29 @@ try {
     # so record it: a quiet failure here is exactly what cost a round trip before.
     Write-Log "Stopping the app. User: $env:USERNAME, session: $((Get-Process -Id $PID).SessionId)."
 
-    $running = @(Get-Process -Name OpenLeanPrint -ErrorAction SilentlyContinue)
+    # The program as it was called before (Open-LeanPrint) too: its files are
+    # what an upgrade from it replaces.
+    $names = @("OpenVirtPrinter", "OpenLeanPrint")
+    $running = @(Get-Process -Name $names -ErrorAction SilentlyContinue)
     if ($running.Count -eq 0) { Write-Log "Not running."; exit 0 }
 
-    try {
-        $quit = [System.Threading.EventWaitHandle]::OpenExisting("Local\OpenLeanPrint.App.Quit")
-        $quit.Set() | Out-Null
-        Write-Log "Asked $($running.Count) copy/copies to stop."
-    }
-    catch {
-        Write-Log "No copy is listening for the stop signal: $($_.Exception.Message)"
+    foreach ($name in $names) {
+        try {
+            $quit = [System.Threading.EventWaitHandle]::OpenExisting("Local\$name.App.Quit")
+            $quit.Set() | Out-Null
+            Write-Log "Asked $name to stop."
+        }
+        catch {
+            Write-Log "No copy of $name is listening for the stop signal."
+        }
     }
 
     $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
-    while ((Get-Date) -lt $deadline -and (Get-Process -Name OpenLeanPrint -ErrorAction SilentlyContinue)) {
+    while ((Get-Date) -lt $deadline -and (Get-Process -Name $names -ErrorAction SilentlyContinue)) {
         Start-Sleep -Milliseconds 250
     }
 
-    $left = @(Get-Process -Name OpenLeanPrint -ErrorAction SilentlyContinue)
+    $left = @(Get-Process -Name $names -ErrorAction SilentlyContinue)
     if ($left.Count -gt 0) {
         Write-Log "Still running after $TimeoutSeconds s; ending it. The tray icon may linger until hovered over."
         $left | Stop-Process -Force -ErrorAction SilentlyContinue

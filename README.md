@@ -2,32 +2,34 @@
 
 <img src="docs/images/icon.png" width="88" alt="">
 
-# Open-LeanPrint
+# OpenVirtPrinter
 
 **Four pages on one sheet — and you see the sheet before you print it.**
 
 A free, open-source alternative to FinePrint. Runs on Windows on ARM as happily
 as on Intel.
 
-[![CI](https://github.com/MartinKammler/Open-LeanPrint/actions/workflows/ci.yml/badge.svg)](https://github.com/MartinKammler/Open-LeanPrint/actions/workflows/ci.yml)
+[![CI](https://github.com/MartinKammler/OpenVirtPrinter/actions/workflows/ci.yml/badge.svg)](https://github.com/MartinKammler/OpenVirtPrinter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
 
-> **This is a fork.** Open-LeanPrint was created by **Alexander Zarenko** —
-> the original lives at [azitc-ac/Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint). Thank you for a
-> genuinely good tool and for releasing it under the MIT licence, which is what
-> makes a fork like this possible.
+> **Based on Open-LeanPrint.** OpenVirtPrinter grew out of
+> [Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint) by
+> **Alexander Zarenko**, which it started as a fork of and whose history it
+> keeps. Thank you for a genuinely good tool and for releasing it under the MIT
+> licence, which is what makes a project like this possible.
 >
-> This fork adds what I wanted for my own use — so far a **dark mode**, the
-> interface in **English, German, French and Spanish**, **updates from within
-> the app**, an option to open the window maximized, and a switch for the tray
-> balloon after printing — and will keep going its own way.
-> What changed, and since when, is in the [changelog](CHANGELOG.md). Problems
-> with this fork belong here, not upstream.
+> OpenVirtPrinter is a separate project now, with its own name and releases. On
+> top of the original it has a **dark mode**, the interface in **English,
+> German, French and Spanish**, **updates from within the app**, blank pages,
+> zoom, per-user private capture folders and more — what changed, and since
+> when, is in the [changelog](CHANGELOG.md). Problems with OpenVirtPrinter
+> belong here, not with the original. An installed Open-LeanPrint from the
+> earlier fork is upgraded in place, settings included.
 
 **Install the `.msi` and print.** Setting up is the installation: it creates its
-own printer along the way, and from then on *Open-LeanPrint* sits in every print
+own printer along the way, and from then on *OpenVirtPrinter* sits in every print
 dialog on the machine like any other printer. Print to it, and the window comes up
 with your document already in it — pick a layout, press Print.
 
@@ -53,7 +55,7 @@ documents can share one sheet instead of each starting a new one.
 FinePrint and its kind install a **virtual printer driver**. Microsoft is
 phasing that whole category out: Windows Protected Print only permits the in-box
 IPP class driver, and on Windows on ARM, x64 print drivers are not emulated at
-all. So Open-LeanPrint ships no driver. It registers a local printer that
+all. So OpenVirtPrinter ships no driver. It registers a local printer that
 Windows drives with its **own** IPP class driver, pointed at a loopback service —
 driverless, ARM64-native, and future-proof by construction. The reasoning in
 full: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -88,9 +90,9 @@ Plus:
 
 ## Getting started
 
-1. Download the installer from the [latest release](https://github.com/MartinKammler/Open-LeanPrint/releases/latest)
+1. Download the installer from the [latest release](https://github.com/MartinKammler/OpenVirtPrinter/releases/latest)
    and run it.
-2. Print something — anything — to **Open-LeanPrint**.
+2. Print something — anything — to **OpenVirtPrinter**.
 3. The window comes up with it. Pick a layout, press **Print and close**.
 
 That is the whole setup. No driver to approve, no configuration, no restart.
@@ -99,18 +101,18 @@ Already have PDFs? Drop them straight on the window instead.
 
 ### Privacy
 
-Open-LeanPrint collects nothing and sends nothing about you — no telemetry, no
-server. The one connection it makes is the update check of this fork: at start
+OpenVirtPrinter collects nothing and sends nothing about you — no telemetry, no
+server. The one connection it makes is the update check: at start
 it asks GitHub for the newest version number, and you can switch that off in the
 tray menu. It does handle your documents, because that is what it is for:
 [PRIVACY.md](PRIVACY.md) says exactly where they go and how long they stay.
 
 ### Code signing
 
-The installers of this fork are **not signed**, so Windows SmartScreen will ask
-before running one. The original project's releases are signed by its author;
-that signature does not carry over to a fork, which is exactly what a signature
-is for.
+The installers of OpenVirtPrinter are **not signed**, so Windows SmartScreen
+will ask before running one. The original project's releases are signed by its
+author; that signature does not carry over to a different project, which is
+exactly what a signature is for.
 
 > **While that certificate is being arranged**, releases carry a self-signed one
 > instead. Windows will not recognise it until you say it should — the release
@@ -121,7 +123,7 @@ is for.
 Running from source instead:
 
 ```powershell
-dotnet run --project src/OpenLeanPrint.App
+dotnet run --project src/OpenVirtPrinter.App
 ```
 
 It offers to add the printer on first start, just like the installed copy —
@@ -133,10 +135,10 @@ answer yes and confirm the Windows prompt. Full walkthrough:
 Everything the app does is scriptable:
 
 ```powershell
-openleanprint impose report.pdf out.pdf --nup 2x2 --paper A4 --margin 8 --gutter 6
-openleanprint impose report.pdf book.pdf --booklet --pages 1-16
-openleanprint print out.pdf --printer "Brother MFC-9332CDW Printer" --duplex short
-openleanprint watch --nup 2x2 --printer "Brother MFC-9332CDW Printer"   # hands-free
+openvirtprinter impose report.pdf out.pdf --nup 2x2 --paper A4 --margin 8 --gutter 6
+openvirtprinter impose report.pdf book.pdf --booklet --pages 1-16
+openvirtprinter print out.pdf --printer "Brother MFC-9332CDW Printer" --duplex short
+openvirtprinter watch --nup 2x2 --printer "Brother MFC-9332CDW Printer"   # hands-free
 ```
 
 `watch` is the one that changes your day: print from any application, and a
@@ -148,7 +150,7 @@ Requires only the [.NET 8 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 dotnet test                              # engine, capture, composition, printing
-dotnet build OpenLeanPrint.Windows.sln   # everything, including the desktop app
+dotnet build OpenVirtPrinter.Windows.sln   # everything, including the desktop app
 ```
 
 The imposition engine and the capture service build and run on Linux and macOS
@@ -163,7 +165,7 @@ something copyable — one self-contained executable, or an installable MSIX:
 ```
 
 The **.msi** is the one to hand to someone else: it installs to Program Files,
-creates the virtual printer, adds a Start-menu entry and starts Open-LeanPrint at
+creates the virtual printer, adds a Start-menu entry and starts OpenVirtPrinter at
 login. An .msix cannot create the printer — MSIX forbids install-time scripts —
 so there the app asks once instead.
 
@@ -171,13 +173,13 @@ so there the app asks once instead.
 
 | Path | What |
 |---|---|
-| `src/OpenLeanPrint.Core` | Domain model and imposition engine. Platform-neutral, heavily tested. |
-| `src/OpenLeanPrint.Capture` | Loopback IPP service, IPP codec, captured-folder watching. |
-| `src/OpenLeanPrint.Capture.Host` | Console host that receives and stores print jobs. |
-| `src/OpenLeanPrint.Compose` | Imposed sheets → output PDF, including watermarks. |
-| `src/OpenLeanPrint.Print` | Output PDF → Windows printer (PDFium raster + spooler). |
-| `src/OpenLeanPrint.App` | The WPF desktop app. |
-| `src/OpenLeanPrint.Cli` | `openleanprint`: impose, print, watch, list-printers, sample. |
+| `src/OpenVirtPrinter.Core` | Domain model and imposition engine. Platform-neutral, heavily tested. |
+| `src/OpenVirtPrinter.Capture` | Loopback IPP service, IPP codec, captured-folder watching. |
+| `src/OpenVirtPrinter.Capture.Host` | Console host that receives and stores print jobs. |
+| `src/OpenVirtPrinter.Compose` | Imposed sheets → output PDF, including watermarks. |
+| `src/OpenVirtPrinter.Print` | Output PDF → Windows printer (PDFium raster + spooler). |
+| `src/OpenVirtPrinter.App` | The WPF desktop app. |
+| `src/OpenVirtPrinter.Cli` | `openvirtprinter`: impose, print, watch, list-printers, sample. |
 | `docs/` | Architecture, user guide, and a record of how each part was verified. |
 
 ## Status
@@ -198,10 +200,10 @@ are especially useful, since every driver has its own opinions.
 
 ## Licence
 
-[MIT](LICENSE) © Alexander Zarenko (original), Martin Kammler (this fork).
+[MIT](LICENSE) © Alexander Zarenko (Open-LeanPrint, the original), Martin Kammler (OpenVirtPrinter).
 
 PDF rendering uses [PDFium](https://pdfium.googlesource.com/pdfium/) (BSD) via
 [PDFtoImage](https://github.com/sungaila/PDFtoImage) (MIT), composition uses
 [PdfSharpCore](https://github.com/ststeiger/PdfSharpCore) (MIT) and parsing uses
 [PdfPig](https://github.com/UglyToad/PdfPig) (Apache-2.0). Ghostscript and MuPDF
-are AGPL and are deliberately avoided so Open-LeanPrint can stay permissive.
+are AGPL and are deliberately avoided so OpenVirtPrinter can stay permissive.

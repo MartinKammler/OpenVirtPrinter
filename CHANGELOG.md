@@ -1,8 +1,34 @@
 # Changelog
 
-All notable changes to Open-LeanPrint. The format follows
+All notable changes to OpenVirtPrinter - called Open-LeanPrint up to 0.5.8,
+when it was a fork of [azitc-ac/Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint).
+The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-11-20
+
+### Changed
+
+- **New name, own project: OpenVirtPrinter.** What was the Open-LeanPrint fork
+  is now a project of its own, at
+  [MartinKammler/OpenVirtPrinter](https://github.com/MartinKammler/OpenVirtPrinter).
+  It keeps its history and credits the original,
+  [Open-LeanPrint](https://github.com/azitc-ac/Open-LeanPrint) by Alexander
+  Zarenko, under the same MIT licence.
+- Program, printer (`OpenVirtPrinter`), service (`OpenVirtPrinterCapture`) and
+  folders (`%APPDATA%`, `%LOCALAPPDATA%` and `%ProgramData%\OpenVirtPrinter`)
+  carry the new name, and updates come from the new repository.
+
+### Upgrading from Open-LeanPrint
+
+- Installing - or accepting the update in the app - replaces Open-LeanPrint:
+  its program, service and printer are removed and OpenVirtPrinter's set up.
+- Your settings are taken over on the first start, as are jobs the app had
+  captured itself and not collected yet. The old `%APPDATA%\OpenLeanPrint`
+  folder is left alone.
+- Programs that remembered *Open-LeanPrint Virtual Printer* as their printer
+  need to be pointed at *OpenVirtPrinter* once.
 
 ## [0.5.8] — 2026-11-20
 

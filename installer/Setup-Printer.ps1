@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Creates the Open-LeanPrint virtual printer. Run by the installer; safe to run
+    Creates the OpenVirtPrinter virtual printer. Run by the installer; safe to run
     by hand from an elevated PowerShell.
 
 .DESCRIPTION
     Windows only creates an IPP queue while the printer is answering, so this
-    starts Open-LeanPrint's capture service, waits until it responds, adds the
+    starts OpenVirtPrinter's capture service, waits until it responds, adds the
     printer, and stops the service again. The installed app runs its own service
     from then on.
 
@@ -46,8 +46,8 @@ function Write-Log([string]$message) {
 
 $arguments = @()
 if (-not $Exe) {
-    $console = Join-Path $PSScriptRoot "OpenLeanPrint.Capture.Host.exe"
-    $app = Join-Path $PSScriptRoot "OpenLeanPrint.exe"
+    $console = Join-Path $PSScriptRoot "OpenVirtPrinter.Capture.Host.exe"
+    $app = Join-Path $PSScriptRoot "OpenVirtPrinter.exe"
     if (Test-Path $console) {
         $Exe = $console
         $arguments = @("--port", "$Port")
@@ -60,7 +60,7 @@ if (-not $Exe) {
     }
 }
 
-$url = "http://localhost:$Port/leanprint"
+$url = "http://localhost:$Port/openvirtprinter"
 
 function Test-Endpoint {
     try {
@@ -76,8 +76,15 @@ function Test-Endpoint {
 Write-Log "Setting up the printer using $Exe"
 
 try {
-    if (Get-Printer | Where-Object Name -like "*LeanPrint*") {
-        Write-Log "The Open-LeanPrint printer already exists - nothing to do."
+    # A queue from the days of Open-LeanPrint points at that product's address,
+    # which nothing answers any more: it would swallow every job sent to it.
+    Get-Printer | Where-Object { $_.Name -like "Open-LeanPrint*" -or $_.Name -like "OpenLeanPrint*" } | ForEach-Object {
+        Write-Log "Removing the old printer: $($_.Name)"
+        try { Remove-Printer -Name $_.Name -ErrorAction Stop } catch { Write-Log "Could not remove it: $($_.Exception.Message)" }
+    }
+
+    if (Get-Printer | Where-Object Name -like "*OpenVirtPrinter*") {
+        Write-Log "The OpenVirtPrinter printer already exists - nothing to do."
         exit 0
     }
 
@@ -132,7 +139,7 @@ try {
         $found = $null
         for ($i = 0; $i -lt 20 -and -not $found; $i++) {
             Start-Sleep -Milliseconds 500
-            $found = Get-Printer | Where-Object Name -like "*LeanPrint*"
+            $found = Get-Printer | Where-Object Name -like "*OpenVirtPrinter*"
         }
         if (-not $found) {
             Write-Log "Add-Printer succeeded but no queue appeared."
