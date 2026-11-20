@@ -19,6 +19,8 @@ The format follows
 - Program, printer (`OpenVirtPrinter`), service (`OpenVirtPrinterCapture`) and
   folders (`%APPDATA%`, `%LOCALAPPDATA%` and `%ProgramData%\OpenVirtPrinter`)
   carry the new name, and updates come from the new repository.
+- **New icon** - a printer with a leaf - and a **green accent** to go with it,
+  in light and dark mode alike.
 
 ### Upgrading from Open-LeanPrint
 
