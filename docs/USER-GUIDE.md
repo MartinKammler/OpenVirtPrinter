@@ -137,6 +137,13 @@ or more of margin if the sheets are to be stapled or punched.
 separated only by white space read as a single crowded page; the frame is what
 tells the eye where one ends.
 
+**Each job on a new sheet** keeps the jobs in the pool apart: the next one
+starts on a fresh piece of paper instead of in the next free space. Printing
+double-sided (*Sides* next to the printer), that also means not on the back of
+the last job - its back stays empty. With *Sides* on *Default* the printer
+decides and the app cannot know, so it counts as single-sided. As a booklet,
+every job becomes a booklet of its own.
+
 **Watermark** puts text diagonally across every sheet — `DRAFT`, a file name.
 Every change re-imposes in the background and repaints the preview.
 
@@ -153,6 +160,10 @@ put a turned page back upright.
 Ctrl+plus and Ctrl+minus. A zoomed sheet scrolls with the wheel and drags with
 the middle mouse button; Ctrl+0 or a double-click fits it to the window again.
 It sharpens a moment after you stop zooming.
+
+**⟳ in the top right corner** turns the view by a quarter each time - handy
+for a landscape sheet such as a booklet. Only the view turns; the sheet prints
+as it is, and right-clicking a page still finds it.
 
 **Blank pages** go in from the same menu: *Insert a blank page before page 3* or
 *after page 3*. A blank takes a place on the sheet like a page and prints as

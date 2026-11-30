@@ -223,6 +223,7 @@ public partial class MainWindow : Window
         MarginBox.Text = settings.MarginMm.ToString(CultureInfo.CurrentCulture);
         GutterBox.Text = MmFromPoints(settings.Gutter).ToString(CultureInfo.CurrentCulture);
         BorderToggle.IsChecked = settings.PageBorders;
+        JobsApartToggle.IsChecked = settings.JobsApart;
 
         if (settings.Printer is not null && PrinterBox.Items.Contains(settings.Printer))
             PrinterBox.SelectedItem = settings.Printer;
@@ -250,6 +251,7 @@ public partial class MainWindow : Window
         MarginMm = ParseNumber(MarginBox.Text, 0),
         Gutter = GutterPoints(),
         PageBorders = BorderToggle.IsChecked == true,
+        JobsApart = JobsApartToggle.IsChecked == true,
         Printer = PrinterBox.SelectedItem as string,
         Duplex = SelectedDuplex().ToString(),
         PrinterSetupOffered = _printerSetupOffered,
@@ -376,6 +378,30 @@ public partial class MainWindow : Window
     private void Collect_Click(object sender, RoutedEventArgs e) => SetCollecting(CollectToggle.IsChecked == true);
 
     private void Border_Changed(object sender, RoutedEventArgs e) => _ = RefreshAsync();
+
+    /// <summary>
+    /// Single- or double-sided decides where the next job starts when jobs are
+    /// kept apart: on a new piece of paper, not on the back of the last one.
+    /// </summary>
+    private void Duplex_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && JobsApartToggle.IsChecked == true) _ = RefreshAsync();
+    }
+
+    /// <summary>The view's turn in degrees clockwise; the printed sheet is never turned.</summary>
+    private int _viewTurn;
+
+    private void TurnView_Click(object sender, RoutedEventArgs e)
+    {
+        _viewTurn = (_viewTurn + 90) % 360;
+        SheetShadow.LayoutTransform = _viewTurn == 0
+            ? System.Windows.Media.Transform.Identity
+            : new System.Windows.Media.RotateTransform(_viewTurn);
+        SizeSheet();
+        PreviewScroller.UpdateLayout();
+        PreviewScroller.ScrollToHorizontalOffset(Math.Max(0, (PreviewScroller.ExtentWidth - PreviewScroller.ViewportWidth) / 2));
+        PreviewScroller.ScrollToVerticalOffset(Math.Max(0, (PreviewScroller.ExtentHeight - PreviewScroller.ViewportHeight) / 2));
+    }
 
     /// <summary>The gutter box in millimetres, as the points the engine works in.</summary>
     private double GutterPoints() => PointsFromMm(ParseNumber(GutterBox.Text, 0));
@@ -1055,6 +1081,8 @@ public partial class MainWindow : Window
         double marginMm = ParseNumber(MarginBox.Text, 0);
         double gutter = GutterPoints();
         bool booklet = _booklet;
+        bool jobsApart = JobsApartToggle.IsChecked == true;
+        bool doubleSided = SelectedDuplex() is DuplexMode.LongEdge or DuplexMode.ShortEdge;
         // A new imposer per run: watermark and borders are part of its configuration.
         var imposer = new PdfImposer
         {
@@ -1085,9 +1113,16 @@ public partial class MainWindow : Window
                         : page)
                     .ToList();
                 sourcePages = BlankPages.Insert(sourcePages, blanks).ToList();
-                ImpositionResult result = booklet
-                    ? new BookletImposer().Impose(sourcePages, paper, PtMargins.UniformMm(marginMm), gutter)
-                    : new NUpImposer().Impose(sourcePages, settings);
+                ImpositionResult result = (booklet, jobsApart) switch
+                {
+                    // One booklet per job: each folds and staples on its own.
+                    (true, true) => JobSeparation.Concatenate(JobSeparation.ByJob(sourcePages)
+                        .Select(job => new BookletImposer().Impose(job, paper, PtMargins.UniformMm(marginMm), gutter))),
+                    (true, false) => new BookletImposer().Impose(sourcePages, paper, PtMargins.UniformMm(marginMm), gutter),
+                    (false, true) => new NUpImposer().Impose(
+                        JobSeparation.StartEachJobOnNewSheet(sourcePages, settings.CellsPerSheet, doubleSided), settings),
+                    (false, false) => new NUpImposer().Impose(sourcePages, settings),
+                };
                 byte[] pdf = imposer.Compose(documents, result);
                 return (pdf, PdfRasterizer.PageSizes(pdf).Count, result);
             }, token);
@@ -1223,12 +1258,16 @@ public partial class MainWindow : Window
         if (_layout is null || _sheetIndex >= _layout.Sheets.Count) return;
 
         var size = _layout.Sheets[_sheetIndex].Size;
+        // Turned a quarter, the sheet takes the window's space the other way round.
+        bool sideways = _viewTurn is 90 or 270;
         double margin = SheetShadow.Margin.Left + SheetShadow.Margin.Right;
         // One pixel short of the edge: an exact fit can round up into a scroll
         // bar, which shrinks the area, which refits - a flicker loop.
         double width = Math.Max(1, PreviewScroller.ActualWidth - margin - 1);
         double height = Math.Max(1, PreviewScroller.ActualHeight - margin - 1);
-        double fit = Math.Min(width / size.Width, height / size.Height);
+        double fit = sideways
+            ? Math.Min(width / size.Height, height / size.Width)
+            : Math.Min(width / size.Width, height / size.Height);
 
         SheetShadow.Width = size.Width * fit * _zoom;
         SheetShadow.Height = size.Height * fit * _zoom;
@@ -1281,9 +1320,10 @@ public partial class MainWindow : Window
         SizeSheet();
         PreviewScroller.UpdateLayout();
 
-        var origin = SheetShadow.TranslatePoint(new Point(0, 0), PreviewScroller);
-        PreviewScroller.ScrollToHorizontalOffset(PreviewScroller.HorizontalOffset + origin.X + fx * SheetShadow.Width - spot.X);
-        PreviewScroller.ScrollToVerticalOffset(PreviewScroller.VerticalOffset + origin.Y + fy * SheetShadow.Height - spot.Y);
+        // Through the sheet's own transform, so this also holds with the view turned.
+        var after = SheetShadow.TranslatePoint(new Point(fx * SheetShadow.Width, fy * SheetShadow.Height), PreviewScroller);
+        PreviewScroller.ScrollToHorizontalOffset(PreviewScroller.HorizontalOffset + after.X - spot.X);
+        PreviewScroller.ScrollToVerticalOffset(PreviewScroller.VerticalOffset + after.Y - spot.Y);
 
         UpdateControls();
         _sharpen.Stop();
@@ -1444,6 +1484,7 @@ public partial class MainWindow : Window
         MarginBox.Text = profile.MarginMm.ToString(CultureInfo.CurrentCulture);
         GutterBox.Text = MmFromPoints(profile.Gutter).ToString(CultureInfo.CurrentCulture);
         BorderToggle.IsChecked = profile.PageBorders;
+        JobsApartToggle.IsChecked = profile.JobsApart;
         WatermarkBox.Text = profile.Watermark ?? string.Empty;
         if (DuplexModes.TryParse(profile.Duplex, out var duplex))
             DuplexBox.SelectedItem = DuplexChoices.FirstOrDefault(choice => choice.Mode == duplex) ?? DuplexChoices[0];
@@ -1473,6 +1514,7 @@ public partial class MainWindow : Window
             MarginMm = ParseNumber(MarginBox.Text, 0),
             Gutter = GutterPoints(),
             PageBorders = BorderToggle.IsChecked == true,
+            JobsApart = JobsApartToggle.IsChecked == true,
             Watermark = string.IsNullOrWhiteSpace(WatermarkBox.Text) ? null : WatermarkBox.Text.Trim(),
             Duplex = SelectedDuplex().ToString(),
         };
@@ -1754,6 +1796,7 @@ public partial class MainWindow : Window
         EmptyPoolHint.Visibility = hasJobs ? Visibility.Collapsed : Visibility.Visible;
         SheetShadow.Visibility = hasSheets ? Visibility.Visible : Visibility.Collapsed;
         PreviewHint.Visibility = hasSheets ? Visibility.Collapsed : Visibility.Visible;
+        TurnViewButton.Visibility = hasSheets ? Visibility.Visible : Visibility.Collapsed;
 
         RemoveButton.IsEnabled = hasSelection;
         UpButton.IsEnabled = hasSelection && JobList.SelectedIndex > 0;

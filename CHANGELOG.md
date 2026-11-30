@@ -6,6 +6,19 @@ The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-11-30
+
+### Added
+
+- **Each job on a new sheet.** A switch next to *Page borders*: the next job
+  starts on a new piece of paper instead of in the next free space. Printing
+  double-sided, it does not land on the back of the previous job either. As a
+  booklet, every job becomes a booklet of its own. Saved with the settings and
+  in layout profiles.
+- **Turn the preview.** The ⟳ button in the corner of the preview turns the
+  view a quarter at a time, so a landscape sheet can be read upright. Printing
+  is unaffected, and zoom and right-click work as before.
+
 ## [1.0.0] — 2026-11-20
 
 ### Changed

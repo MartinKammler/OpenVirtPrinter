@@ -18,6 +18,7 @@ public sealed record LayoutProfile
     /// <summary>Gutter in points, like the rest of the geometry. The app shows millimetres.</summary>
     public double Gutter { get; init; } = 6;
     public bool PageBorders { get; init; }
+    public bool JobsApart { get; init; }
     public string? Watermark { get; init; }
     public string Duplex { get; init; } = "Default";
 }
@@ -37,6 +38,9 @@ public sealed record AppSettings
     /// <summary>Gutter in points, like the rest of the geometry. The app shows millimetres.</summary>
     public double Gutter { get; init; } = 6;
     public bool PageBorders { get; init; }
+
+    /// <summary>Every job starts on a new sheet of paper instead of the next free cell.</summary>
+    public bool JobsApart { get; init; }
     public string? Printer { get; init; }
     public string Duplex { get; init; } = "Default";
     public string? Watermark { get; init; }
