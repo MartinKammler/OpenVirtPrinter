@@ -96,6 +96,9 @@
   <data name="Status.PrinterNotCreated" xml:space="preserve"><value>The printer was not created. Administrator rights are needed for that one step.</value></data>
   <data name="Status.Printing" xml:space="preserve"><value>Printing to "{0}"…</value></data>
   <data name="Status.Sent" xml:space="preserve"><value>Sent {0} sheet(s) to "{1}" ({2}).</value></data>
+  <data name="Copies" xml:space="preserve"><value>Copies</value></data>
+  <data name="Copies.Tip" xml:space="preserve"><value>How many copies to print. Each copy starts on a new piece of paper, also double-sided. Goes back to 1 after printing.</value></data>
+  <data name="Status.Copies" xml:space="preserve"><value> {0} copies, each on its own paper.</value></data>
   <data name="Sides.Unsupported" xml:space="preserve"><value> This printer cannot print two-sided, so it went out single-sided.</value></data>
   <data name="Sides.Simplex" xml:space="preserve"><value> Single-sided.</value></data>
   <data name="Sides.Long" xml:space="preserve"><value> Two-sided, flipped on the long edge.</value></data>

@@ -102,6 +102,14 @@
                 <Button x:Name="PrintButton" DockPanel.Dock="Right"
                         Content="{l:Loc Print}" Click="Print_Click" Margin="6,3,0,3" MinWidth="90"
                         ToolTip="{l:Loc Print.Tip}"/>
+                <!-- How many copies; back to 1 after every print, so the next
+                     job never comes out five times by accident. -->
+                <TextBox x:Name="CopiesBox" DockPanel.Dock="Right" Width="44" Text="1"
+                         HorizontalContentAlignment="Center" MaxLength="3"
+                         PreviewTextInput="CopiesBox_PreviewTextInput" GotKeyboardFocus="CopiesBox_GotFocus"
+                         ToolTip="{l:Loc Copies.Tip}"/>
+                <TextBlock DockPanel.Dock="Right" Text="{l:Loc Copies}" Style="{StaticResource Label}"
+                           Margin="12,3,6,3"/>
                 <ComboBox x:Name="PrinterBox" DockPanel.Dock="Right" Width="220"/>
                 <TextBlock DockPanel.Dock="Right" Text="{l:Loc Printer}" Style="{StaticResource Label}"/>
                 <ComboBox x:Name="DuplexBox" DockPanel.Dock="Right" Width="180"

@@ -1692,6 +1692,19 @@ public partial class MainWindow : Window
 
     private async void Print_Click(object sender, RoutedEventArgs e) => await PrintAsync();
 
+    /// <summary>Digits only; anything else could not be a number of copies.</summary>
+    private void CopiesBox_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
+        e.Handled = !e.Text.All(char.IsAsciiDigit);
+
+    /// <summary>Clicking in selects the number, so typing replaces it.</summary>
+    private void CopiesBox_GotFocus(object sender, KeyboardFocusChangedEventArgs e) => CopiesBox.SelectAll();
+
+    /// <summary>The copies asked for: 1 to 999, and 1 for anything that is not a number.</summary>
+    private int SelectedCopies() =>
+        int.TryParse(CopiesBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int copies)
+            ? Math.Clamp(copies, 1, 999)
+            : 1;
+
     /// <summary>
     /// The usual end of a job: print, empty the pool, put the window away. What
     /// has been printed is dealt with, and leaving it in the pool only risks it
@@ -1720,10 +1733,12 @@ public partial class MainWindow : Window
         try
         {
             var duplex = SelectedDuplex();
+            int copies = SelectedCopies();
             var report = await Task.Run(() => PdfPrinter.Print(pdf, printer, new PrintOptions
             {
                 Dpi = PrintDpi,
                 Duplex = duplex,
+                Copies = copies,
                 JobName = _jobs.Count == 1 ? $"OpenVirtPrinter - {_jobs[0].Name}" : "OpenVirtPrinter",
             }));
             // Reporting the duplex mode that was applied, not the one that was
@@ -1739,7 +1754,11 @@ public partial class MainWindow : Window
                     _ => "Sides.Default",
                 });
             StatusText.Text = Loc.Format("Status.Sent", report.Sheets, report.PrinterName,
-                                         string.Join("/", report.PaperNames)) + sides;
+                                         string.Join("/", report.PaperNames))
+                + (report.Copies > 1 ? Loc.Format("Status.Copies", report.Copies) : string.Empty)
+                + sides;
+            // Printed: the next job starts from one copy again.
+            CopiesBox.Text = "1";
             return true;
         }
         catch (Exception ex)

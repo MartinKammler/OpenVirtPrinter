@@ -6,6 +6,18 @@ The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-12-05
+
+### Added
+
+- **Copies.** A number next to the print buttons prints the job that many
+  times, and goes back to 1 after printing. The copies come out complete, one
+  after the other, and each starts on a new piece of paper: printing
+  double-sided, a copy with an odd number of sides gets an empty back instead
+  of the next copy starting on it. The app sends the copies itself rather than
+  asking the driver, which handles copies differently from printer to printer.
+  `openvirtprinter print --copies N` works the same way.
+
 ## [1.1.0] — 2026-11-30
 
 ### Added

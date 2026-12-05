@@ -96,6 +96,9 @@
   <data name="Status.PrinterNotCreated" xml:space="preserve"><value>La impresora no se creó. Ese único paso necesita permisos de administrador.</value></data>
   <data name="Status.Printing" xml:space="preserve"><value>Imprimiendo en «{0}»…</value></data>
   <data name="Status.Sent" xml:space="preserve"><value>{0} hoja(s) enviada(s) a «{1}» ({2}).</value></data>
+  <data name="Copies" xml:space="preserve"><value>Copias</value></data>
+  <data name="Copies.Tip" xml:space="preserve"><value>Cuántas copias imprimir. Cada una empieza en una hoja nueva, también a doble cara. Vuelve a 1 después de imprimir.</value></data>
+  <data name="Status.Copies" xml:space="preserve"><value> {0} copias, cada una en su propio papel.</value></data>
   <data name="Sides.Unsupported" xml:space="preserve"><value> Esta impresora no puede imprimir a doble cara, así que salió a una cara.</value></data>
   <data name="Sides.Simplex" xml:space="preserve"><value> A una cara.</value></data>
   <data name="Sides.Long" xml:space="preserve"><value> Doble cara, girada por el borde largo.</value></data>

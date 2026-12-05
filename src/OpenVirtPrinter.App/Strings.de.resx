@@ -96,6 +96,9 @@
   <data name="Status.PrinterNotCreated" xml:space="preserve"><value>Der Drucker wurde nicht angelegt. Für diesen einen Schritt sind Administratorrechte nötig.</value></data>
   <data name="Status.Printing" xml:space="preserve"><value>Druckt auf „{0}“…</value></data>
   <data name="Status.Sent" xml:space="preserve"><value>{0} Blatt an „{1}“ gesendet ({2}).</value></data>
+  <data name="Copies" xml:space="preserve"><value>Exemplare</value></data>
+  <data name="Copies.Tip" xml:space="preserve"><value>Wie viele Exemplare gedruckt werden. Jedes beginnt auf einem neuen Blatt Papier, auch doppelseitig. Springt nach dem Drucken auf 1 zurück.</value></data>
+  <data name="Status.Copies" xml:space="preserve"><value> {0} Exemplare, jedes auf eigenem Papier.</value></data>
   <data name="Sides.Unsupported" xml:space="preserve"><value> Dieser Drucker kann nicht beidseitig drucken, deshalb ging es einseitig raus.</value></data>
   <data name="Sides.Simplex" xml:space="preserve"><value> Einseitig.</value></data>
   <data name="Sides.Long" xml:space="preserve"><value> Beidseitig, über die lange Kante gewendet.</value></data>

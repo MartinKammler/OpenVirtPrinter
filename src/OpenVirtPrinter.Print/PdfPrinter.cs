@@ -61,7 +61,9 @@ public static class PdfPrinter
                 nameof(printerName));
 
         doc.DocumentName = opts.JobName ?? "OpenVirtPrinter";
-        doc.PrinterSettings.Copies = (short)opts.Copies;
+        // One copy from the driver: further copies are part of the job itself,
+        // see CopySequence.
+        doc.PrinterSettings.Copies = 1;
 
         // Duplex: ask for it only if the printer admits it can, so a simplex
         // printer produces a job rather than an error.
@@ -111,19 +113,35 @@ public static class PdfPrinter
             candidates.Add(new PaperCandidate(paper.PaperName, paper.Width, paper.Height));
         }
 
+        // Double-sided as far as we can tell: asked for, or the driver's own
+        // default when nothing was asked for. Only then does an odd copy get an
+        // empty back - on a single-sided printer that would be a wasted sheet.
+        bool doubleSided = duplex is DuplexMode.LongEdge or DuplexMode.ShortEdge ||
+                           (duplex == DuplexMode.Default && !duplexUnsupported &&
+                            doc.PrinterSettings.Duplex is Duplex.Vertical or Duplex.Horizontal);
+        var order = CopySequence.Build(sheets.Count, opts.Copies, doubleSided);
+
         var resolvedPaper = new string[sheets.Count];
-        int index = 0;
+        int position = 0;
+        // An empty side takes the size of the sheet before it - the back of that paper.
+        int SheetAt(int at)
+        {
+            for (int i = Math.Min(at, order.Count - 1); i >= 0; i--)
+                if (order[i] is int found) return found;
+            return 0;
+        }
 
         doc.QueryPageSettings += (_, e) =>
         {
-            var sheet = sheets[Math.Min(index, sheets.Count - 1)];
+            int index = SheetAt(position);
+            var sheet = sheets[index];
             // Orientation is a page setting; paper sizes are always compared in
             // portrait terms.
             e.PageSettings.Landscape = sheet.Width > sheet.Height;
             int match = PaperMatch.BestIndex(candidates, sheet.Width, sheet.Height);
             if (match >= 0) e.PageSettings.PaperSize = paperSizes[match];
             e.PageSettings.Margins = new Margins(0, 0, 0, 0);
-            resolvedPaper[Math.Min(index, sheets.Count - 1)] = e.PageSettings.PaperSize.PaperName;
+            resolvedPaper[index] = e.PageSettings.PaperSize.PaperName;
         };
 
         doc.PrintPage += (_, e) =>
@@ -133,6 +151,14 @@ public static class PdfPrinter
             graphics.PageUnit = GraphicsUnit.Display; // for printers: 1/100 inch
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
             graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+            if (order[position] is not int index)
+            {
+                // The empty back that keeps the next copy off this paper.
+                position++;
+                e.HasMorePages = position < order.Count;
+                return;
+            }
 
             using var bitmap = PdfRasterizer.RenderPage(imposedPdf, index, opts.Dpi);
 
@@ -150,8 +176,8 @@ public static class PdfPrinter
             graphics.DrawImage(bitmap, new RectangleF(
                 (float)fit.X + offsetX, (float)fit.Y + offsetY, (float)fit.Width, (float)fit.Height));
 
-            index++;
-            e.HasMorePages = index < sheets.Count;
+            position++;
+            e.HasMorePages = position < order.Count;
         };
 
         doc.Print();

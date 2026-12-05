@@ -269,7 +269,7 @@ static void PrintUsage()
     Console.WriteLine("  print <in.pdf> [options]               Print a PDF to a Windows printer (Windows only)");
     Console.WriteLine("     --printer NAME  target printer                       default: Windows default");
     Console.WriteLine("     --out FILE      write to a file instead of paper (for \"Microsoft Print to PDF\")");
-    Console.WriteLine("     --copies N      copies to request from the driver     default 1");
+    Console.WriteLine("     --copies N      copies, each on its own paper         default 1");
     Console.WriteLine("     --duplex MODE   off | long | short | auto             default auto");
     Console.WriteLine("     --dpi N         rasterisation resolution              default 200");
     Console.WriteLine();

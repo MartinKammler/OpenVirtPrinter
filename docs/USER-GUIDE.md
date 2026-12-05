@@ -191,6 +191,14 @@ only risks it going out again with the next job. Collecting carries on in the
 tray, so the next thing you print still arrives. **Print** on its own prints and
 changes nothing — for a second copy, or the same sheets on another printer.
 
+**Copies**, left of the print buttons, prints the job that many times and goes
+back to 1 afterwards, so the next job is not printed five times by accident.
+The copies come out one after the other, complete, and each starts on a new
+piece of paper: printing double-sided, a copy with an odd number of sides gets
+an empty back, so the next copy never begins on it. The app sends the copies
+itself rather than leaving them to the printer driver, because drivers disagree
+about exactly that.
+
 Closing the window with **✕** empties the pool too, for the same reason. The
 captured files themselves are untouched; only the list is cleared.
 

@@ -60,7 +60,10 @@ public static class DuplexModes
 /// <summary>Options for sending an imposed PDF to a printer.</summary>
 public sealed record PrintOptions
 {
-    /// <summary>Number of copies to request from the driver.</summary>
+    /// <summary>
+    /// Number of copies. Printed as part of the job, one after the other, each
+    /// starting on a new piece of paper - see <see cref="CopySequence"/>.
+    /// </summary>
     public int Copies { get; init; } = 1;
 
     /// <summary>
@@ -99,7 +102,7 @@ public sealed record PrintReport
     /// <summary>Rasterisation resolution used.</summary>
     public required int Dpi { get; init; }
 
-    /// <summary>Copies requested from the driver.</summary>
+    /// <summary>Copies printed.</summary>
     public required int Copies { get; init; }
 
     /// <summary>
